@@ -350,7 +350,7 @@ export default function App() {
           try {
             const notif = new Notification(`RingDesk: ${laptopDevice.name} is ringing`, {
               body: 'Tap to focus RingDesk and silence the alarm.',
-              icon: '/pwa-192x192.png',
+              icon: './pwa-192x192.png',
               tag: 'ringdesk-alarm',
               requireInteraction: true,
             });

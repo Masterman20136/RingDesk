@@ -1,14 +1,21 @@
 const LS_PUBLIC_URL = 'ringdesk_public_app_url';
 
+function getCurrentAppBaseUrl(): string {
+  if (typeof window === 'undefined') return 'https://localhost';
+  const cleanPath = window.location.pathname
+    .replace(/\/index\.html$/i, '')
+    .replace(/\/+$/, '');
+  return `${window.location.origin}${cleanPath}`;
+}
+
 export function getDefaultPublicUrl(): string {
   if (typeof window === 'undefined') return 'https://localhost';
   const saved = window.localStorage.getItem(LS_PUBLIC_URL);
   if (saved && /^https?:\/\//i.test(saved)) {
     return saved.replace(/\/+$/, '');
   }
-  // Always default to the current live origin so desktop launchers never hit a 404
-  // before the user publishes/shares the app.
-  return window.location.origin;
+  // Always default to the current live app URL (preserving GitHub Pages subpaths).
+  return getCurrentAppBaseUrl();
 }
 
 export function isDevPreviewOrigin(): boolean {
@@ -36,7 +43,7 @@ export function saveCustomPublicUrl(url: string): string {
 export function resetCustomPublicUrl(): string {
   if (typeof window === 'undefined') return 'https://localhost';
   window.localStorage.removeItem(LS_PUBLIC_URL);
-  return window.location.origin;
+  return getCurrentAppBaseUrl();
 }
 
 export function isGithubRepoUrl(url: string): boolean {
@@ -104,7 +111,7 @@ export function downloadDesktopLauncher(
       ') else (',
       '  start "" "%APP_URL%"',
       ')',
-      'powershell -NoProfile -ExecutionPolicy Bypass -Command "$code = \'[DllImport(\\"kernel32.dll\\")] static extern uint SetThreadExecutionState(uint esFlags); public static uint KeepAwake() { return SetThreadExecutionState(0x80000001u); }\'; $t = Add-Type -MemberDefinition $code -Name WinSleep -Namespace RingDesk -PassThru; Write-Host \'Always-Awake Guard is ACTIVE. Leave this window open.\' -ForegroundColor Green; while ($true) { [void]$t::KeepAwake(); Start-Sleep -Seconds 30 }"',
+      'powershell -NoProfile -ExecutionPolicy Bypass -Command "$code = \'[DllImport(\\"kernel32.dll\\")] static extern uint SetThreadExecutionState(uint esFlags); public static uint KeepAwake() { return SetThreadExecutionState(2147483649u); }\'; $t = Add-Type -MemberDefinition $code -Name WinSleep -Namespace RingDesk -PassThru; Write-Host \'Always-Awake Guard is ACTIVE. Leave this window open.\' -ForegroundColor Green; while ($true) { [void]$t::KeepAwake(); Start-Sleep -Seconds 30 }"',
       '',
     ].join('\r\n');
   } else if (os === 'mac') {

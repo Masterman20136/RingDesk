@@ -84,7 +84,12 @@ export function AndroidRemoteView({
         <div className="w-full space-y-3.5">
           {!isInstalled && (
             <div
+              onClick={() => {
+                if (isInstallable) void handleInstallClick();
+              }}
               className={`rounded-xl border p-3.5 space-y-2.5 ${
+                isInstallable ? 'cursor-pointer' : ''
+              } ${
                 highlightInstall
                   ? 'border-[#FF5A1F]/70 bg-[#FF5A1F]/10'
                   : 'border-[#222934] bg-[#11151B]'
@@ -100,16 +105,19 @@ export function AndroidRemoteView({
                   <div className="text-[11px] text-[#94A3B8] truncate">
                     {inAppBrowser
                       ? 'Open this page in Chrome to install the app.'
-                      : 'Launch straight into the siren button anytime.'}
+                      : 'Tap Install to put RingDesk on your phone.'}
                   </div>
                 </div>
                 <button
                   type="button"
-                  onClick={() => void handleInstallClick()}
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    void handleInstallClick();
+                  }}
                   className="inline-flex items-center gap-1.5 rounded-lg bg-[#FF5A1F] px-3 py-2 text-xs font-semibold text-white hover:bg-[#E04D18] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
                 >
                   <Download className="w-3.5 h-3.5" />
-                  {isInstallable ? 'Install' : 'How'}
+                  {isInstallable ? 'Install Now' : 'How'}
                 </button>
               </div>
 
