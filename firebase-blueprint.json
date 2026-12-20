@@ -1,0 +1,139 @@
+{
+  "entities": {
+    "Device": {
+      "title": "Device",
+      "description": "A paired laptop receiver registered to a signed-in user account.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Firebase Auth UID of the device owner."
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 48,
+          "description": "Display label for the laptop (e.g. Work Laptop)."
+        },
+        "alarmProfile": {
+          "type": "string",
+          "enum": ["siren", "klaxon", "sonar", "escalating"],
+          "description": "Active loud alarm waveform profile."
+        },
+        "volume": {
+          "type": "number",
+          "description": "Alarm output gain between 0.25 and 1.0."
+        },
+        "isRinging": {
+          "type": "boolean",
+          "description": "Whether the laptop alarm is currently active."
+        },
+        "lastRingSource": {
+          "type": "string",
+          "enum": ["none", "android", "desktop-test"],
+          "description": "Source that initiated the most recent ring."
+        },
+        "ringSessionId": {
+          "type": "string",
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_\\-]*$",
+          "description": "Unique identifier for the current or last ring event."
+        },
+        "ringStartedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the current or most recent ring began."
+        },
+        "lastSeenAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of the last heartbeat from the laptop station."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Immutable server timestamp when the device was registered."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of the latest update."
+        }
+      },
+      "required": [
+        "ownerId",
+        "name",
+        "alarmProfile",
+        "volume",
+        "isRinging",
+        "lastRingSource",
+        "ringSessionId",
+        "ringStartedAt",
+        "lastSeenAt",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "RingEvent": {
+      "title": "RingEvent",
+      "description": "Immutable log entry recording a completed alarm ring on a device.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Firebase Auth UID of the device owner."
+        },
+        "deviceId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Parent device identifier."
+        },
+        "profile": {
+          "type": "string",
+          "enum": ["siren", "klaxon", "sonar", "escalating"],
+          "description": "Alarm waveform profile played during this ring."
+        },
+        "source": {
+          "type": "string",
+          "enum": ["android", "desktop-test"],
+          "description": "Origin of the ring trigger."
+        },
+        "durationSec": {
+          "type": "number",
+          "description": "Duration the siren rang in whole seconds."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Immutable server timestamp when the ring ended and was logged."
+        }
+      },
+      "required": [
+        "ownerId",
+        "deviceId",
+        "profile",
+        "source",
+        "durationSec",
+        "createdAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/devices/{deviceId}": {
+      "schema": { "$ref": "#/entities/Device" },
+      "description": "Paired laptop receivers owned by individual authenticated users."
+    },
+    "/devices/{deviceId}/history/{eventId}": {
+      "schema": { "$ref": "#/entities/RingEvent" },
+      "description": "Immutable ring event logs scoped to a specific device."
+    }
+  }
+}

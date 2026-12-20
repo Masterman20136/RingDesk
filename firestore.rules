@@ -1,0 +1,218 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // ─── Shared Hardened Primitives ─────────────────────────────────────────
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isValidProfile(profile) {
+      return profile is string && profile in ['siren', 'klaxon', 'sonar', 'escalating'];
+    }
+
+    function isValidRingSource(source) {
+      return source is string && source in ['none', 'android', 'desktop-test'];
+    }
+
+    function isValidEventSource(source) {
+      return source is string && source in ['android', 'desktop-test'];
+    }
+
+    function isValidDevice(data) {
+      return data.keys().hasAll([
+          'ownerId',
+          'name',
+          'alarmProfile',
+          'volume',
+          'isRinging',
+          'lastRingSource',
+          'ringSessionId',
+          'ringStartedAt',
+          'lastSeenAt',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'ownerId',
+          'name',
+          'alarmProfile',
+          'volume',
+          'isRinging',
+          'lastRingSource',
+          'ringSessionId',
+          'ringStartedAt',
+          'lastSeenAt',
+          'createdAt',
+          'updatedAt'
+        ])
+        && isValidId(data.ownerId)
+        && data.ownerId == request.auth.uid
+        && data.name is string && data.name.size() >= 1 && data.name.size() <= 48
+        && isValidProfile(data.alarmProfile)
+        && data.volume is number && data.volume >= 0.25 && data.volume <= 1.0
+        && data.isRinging is bool
+        && isValidRingSource(data.lastRingSource)
+        && data.ringSessionId is string && data.ringSessionId.size() <= 64 && data.ringSessionId.matches('^[a-zA-Z0-9_\\-]*$')
+        && data.ringStartedAt is timestamp
+        && data.lastSeenAt is timestamp
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidRingEvent(data, deviceId) {
+      return data.keys().hasAll([
+          'ownerId',
+          'deviceId',
+          'profile',
+          'source',
+          'durationSec',
+          'createdAt'
+        ])
+        && data.keys().hasOnly([
+          'ownerId',
+          'deviceId',
+          'profile',
+          'source',
+          'durationSec',
+          'createdAt'
+        ])
+        && isValidId(data.ownerId)
+        && data.ownerId == request.auth.uid
+        && isValidId(data.deviceId)
+        && data.deviceId == deviceId
+        && isValidProfile(data.profile)
+        && isValidEventSource(data.source)
+        && data.durationSec is number && data.durationSec >= 0 && data.durationSec <= 86400
+        && data.createdAt is timestamp;
+    }
+
+    function isDeviceOwner(deviceId) {
+      return isSignedIn()
+        && exists(/databases/$(database)/documents/devices/$(deviceId))
+        && get(/databases/$(database)/documents/devices/$(deviceId)).data.ownerId == request.auth.uid;
+    }
+
+    // ─── Device Receivers ───────────────────────────────────────────────────
+    match /devices/{deviceId} {
+      allow get: if isSignedIn()
+        && isValidId(deviceId)
+        && existing().ownerId == request.auth.uid;
+
+      allow list: if isSignedIn()
+        && existing().ownerId == request.auth.uid;
+
+      allow create: if isVerifiedUser()
+        && isValidId(deviceId)
+        && isValidDevice(incoming())
+        && incoming().isRinging == false
+        && incoming().lastRingSource == 'none'
+        && incoming().ringStartedAt == request.time
+        && incoming().lastSeenAt == request.time
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+
+      allow update: if isVerifiedUser()
+        && isValidId(deviceId)
+        && isValidDevice(incoming())
+        && existing().ownerId == request.auth.uid
+        && incoming().ownerId == existing().ownerId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          // Action: Trigger Ring (from Android or Desktop Test)
+          (
+            incoming().isRinging == true
+            && incoming().lastRingSource in ['android', 'desktop-test']
+            && incoming().ringStartedAt == request.time
+            && incoming().ringSessionId.size() >= 6
+            && incoming().diff(existing()).affectedKeys().hasOnly([
+              'isRinging',
+              'lastRingSource',
+              'ringSessionId',
+              'ringStartedAt',
+              'alarmProfile',
+              'updatedAt'
+            ])
+          ) ||
+          // Action: Stop Ring (from Laptop or Android)
+          (
+            incoming().isRinging == false
+            && incoming().diff(existing()).affectedKeys().hasOnly([
+              'isRinging',
+              'updatedAt'
+            ])
+          ) ||
+          // Action: Update Preferences (name, profile, volume)
+          (
+            incoming().diff(existing()).affectedKeys().hasOnly([
+              'name',
+              'alarmProfile',
+              'volume',
+              'updatedAt'
+            ])
+          ) ||
+          // Action: Laptop Presence Heartbeat
+          (
+            incoming().lastSeenAt == request.time
+            && incoming().diff(existing()).affectedKeys().hasOnly([
+              'lastSeenAt',
+              'updatedAt'
+            ])
+          )
+        );
+
+      allow delete: if isVerifiedUser()
+        && isValidId(deviceId)
+        && existing().ownerId == request.auth.uid;
+
+      // ─── Immutable Ring History Log ───────────────────────────────────────
+      match /history/{eventId} {
+        allow get: if isSignedIn()
+          && isValidId(deviceId)
+          && isValidId(eventId)
+          && existing().ownerId == request.auth.uid
+          && isDeviceOwner(deviceId);
+
+        allow list: if isSignedIn()
+          && existing().ownerId == request.auth.uid;
+
+        allow create: if isVerifiedUser()
+          && isValidId(deviceId)
+          && isValidId(eventId)
+          && isValidRingEvent(incoming(), deviceId)
+          && incoming().createdAt == request.time
+          && isDeviceOwner(deviceId);
+
+        allow update: if false;
+
+        allow delete: if isVerifiedUser()
+          && isValidId(deviceId)
+          && isValidId(eventId)
+          && existing().ownerId == request.auth.uid
+          && isDeviceOwner(deviceId);
+      }
+    }
+  }
+}
