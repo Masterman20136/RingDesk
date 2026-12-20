@@ -33,6 +33,16 @@ export function saveCustomPublicUrl(url: string): string {
   return normalized;
 }
 
+export function resetCustomPublicUrl(): string {
+  if (typeof window === 'undefined') return 'https://localhost';
+  window.localStorage.removeItem(LS_PUBLIC_URL);
+  return window.location.origin;
+}
+
+export function isGithubRepoUrl(url: string): boolean {
+  return /^https?:\/\/(www\.)?github\.com\/[^/]+\/[^/]+/i.test(url.trim());
+}
+
 export function downloadDesktopLauncher(
   os: 'windows' | 'windows-awake' | 'mac' | 'linux',
   appUrl: string
@@ -79,7 +89,7 @@ export function downloadDesktopLauncher(
       'setlocal',
       `set "APP_URL=${safeUrl}"`,
       'title RingDesk Always-Awake Guard',
-      'echo RingDesk Always-Awake Guard is running.',
+      'echo RingDesk Always-Awake Guard is starting...',
       'echo Your screen can turn off to save battery, while Windows stays awake so Android can ring this laptop.',
       'echo Close this window anytime to restore normal sleep behavior.',
       'echo.',
@@ -94,7 +104,7 @@ export function downloadDesktopLauncher(
       ') else (',
       '  start "" "%APP_URL%"',
       ')',
-      'powershell -NoProfile -ExecutionPolicy Bypass -Command "$code = \'[DllImport(\\"kernel32.dll\\")] public static extern uint SetThreadExecutionState(uint esFlags);\'; $t = Add-Type -MemberDefinition $code -Name WinSleep -Namespace RingDesk -PassThru; while ($true) { $t::SetThreadExecutionState(0x80000001) | Out-Null; Start-Sleep -Seconds 30 }"',
+      'powershell -NoProfile -ExecutionPolicy Bypass -Command "$code = \'[DllImport(\\"kernel32.dll\\")] static extern uint SetThreadExecutionState(uint esFlags); public static uint KeepAwake() { return SetThreadExecutionState(0x80000001u); }\'; $t = Add-Type -MemberDefinition $code -Name WinSleep -Namespace RingDesk -PassThru; Write-Host \'Always-Awake Guard is ACTIVE. Leave this window open.\' -ForegroundColor Green; while ($true) { [void]$t::KeepAwake(); Start-Sleep -Seconds 30 }"',
       '',
     ].join('\r\n');
   } else if (os === 'mac') {

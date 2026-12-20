@@ -5,6 +5,8 @@ import {
   getDefaultPublicUrl,
   hasCustomPublicUrl,
   isDevPreviewOrigin,
+  isGithubRepoUrl,
+  resetCustomPublicUrl,
   saveCustomPublicUrl,
 } from '../lib/appUrl';
 
@@ -27,9 +29,12 @@ export function QRCodeCard({
   const [editingUrl, setEditingUrl] = useState(false);
   const [urlDraft, setUrlDraft] = useState<string>(baseUrl);
 
+  const separator = baseUrl.includes('?') ? '&' : '?';
   const targetUrl = deviceId
-    ? `${baseUrl}/?mode=remote&device=${encodeURIComponent(deviceId)}&install=1`
-    : `${baseUrl}/?mode=remote&install=1`;
+    ? `${baseUrl}${separator}mode=remote&device=${encodeURIComponent(deviceId)}&install=1`
+    : `${baseUrl}${separator}mode=remote&install=1`;
+
+  const pastedGithubRepo = isGithubRepoUrl(baseUrl);
 
   useEffect(() => {
     if (!canvasRef.current) return;
@@ -69,7 +74,19 @@ export function QRCodeCard({
     setBaseUrl(updated);
     setUrlDraft(updated);
     setEditingUrl(false);
-    onCopyToast('QR link updated');
+    if (isGithubRepoUrl(updated)) {
+      onCopyToast('Use your live hosted URL (Vercel/Netlify/GitHub Pages), not github.com');
+    } else {
+      onCopyToast('QR link updated');
+    }
+  };
+
+  const handleResetUrl = () => {
+    const reset = resetCustomPublicUrl();
+    setBaseUrl(reset);
+    setUrlDraft(reset);
+    setEditingUrl(false);
+    onCopyToast('Reset to current site URL');
   };
 
   const handleDownloadQR = () => {
@@ -134,20 +151,27 @@ export function QRCodeCard({
                   e.preventDefault();
                   handleSaveUrl();
                 }}
-                className="flex items-center gap-2"
+                className="flex flex-wrap items-center gap-2"
               >
                 <input
                   type="url"
                   value={urlDraft}
                   onChange={(e) => setUrlDraft(e.target.value)}
-                  placeholder="https://your-published-url"
-                  className="flex-1 min-w-0 font-mono text-[11px] text-white bg-[#0B0E13] border border-[#FF5A1F]/60 rounded-lg px-3 py-2 outline-none"
+                  placeholder="https://your-app.vercel.app"
+                  className="flex-1 min-w-[160px] font-mono text-[11px] text-white bg-[#0B0E13] border border-[#FF5A1F]/60 rounded-lg px-3 py-2 outline-none"
                 />
                 <button
                   type="submit"
                   className="px-3 py-2 rounded-lg bg-[#FF5A1F] text-xs font-semibold text-white hover:bg-[#E04D18] cursor-pointer shrink-0"
                 >
                   Save
+                </button>
+                <button
+                  type="button"
+                  onClick={handleResetUrl}
+                  className="px-2.5 py-2 rounded-lg border border-[#2A3342] text-xs font-medium text-[#CBD5E1] hover:text-white cursor-pointer shrink-0"
+                >
+                  Reset
                 </button>
               </form>
             ) : (
@@ -193,10 +217,12 @@ export function QRCodeCard({
             </button>
           </div>
 
-          <p className="text-[11px] text-[#FCD34D] leading-relaxed">
-            {isDevPreviewOrigin() && !hasCustomPublicUrl()
-              ? 'Warning: Android phones get HTTP 403 on this private preview URL. Publish this app in AI Studio first, then click Edit URL above and paste your public link so the QR code opens and installs on Android.'
-              : 'On Android, open the scanned link in Chrome to see the instant Install RingDesk button.'}
+          <p className="text-[11px] leading-relaxed text-[#FCD34D]">
+            {pastedGithubRepo
+              ? 'That looks like a GitHub repository URL. Deploy your repo (Vercel, Netlify, or GitHub Pages) and paste the live HTTPS site URL here instead.'
+              : isDevPreviewOrigin() && !hasCustomPublicUrl()
+                ? 'Warning: Android phones get HTTP 403 on this private preview URL. Deploy your GitHub repo (or publish in AI Studio) and paste the public HTTPS link via Edit URL above.'
+                : 'On Android, open the scanned link in Chrome to see the instant Install RingDesk button.'}
           </p>
         </div>
       </div>

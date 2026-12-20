@@ -426,7 +426,11 @@ export default function App() {
       showToast('Signed in permanently on this device');
     } catch (error) {
       const msg = error instanceof Error ? error.message : 'Sign-in was canceled';
-      if (!msg.includes('popup-closed-by-user')) {
+      if (msg.includes('unauthorized-domain')) {
+        showToast(
+          `Add ${window.location.hostname} to Firebase Auth → Authorized domains`
+        );
+      } else if (!msg.includes('popup-closed-by-user')) {
         showToast('Could not complete Google sign-in');
       }
     }
