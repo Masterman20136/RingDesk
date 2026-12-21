@@ -29,7 +29,7 @@ import { AndroidRemoteView } from './components/AndroidRemoteView';
 import { BackgroundGuardCard } from './components/BackgroundGuardCard';
 import { HistoryView } from './components/HistoryView';
 import { PWAInstallButton } from './components/PWAInstallButton';
-import { QRCodeCard } from './components/QRCodeCard';
+import { AndroidInstallCard } from './components/AndroidInstallCard';
 import { RingOverlay } from './components/RingOverlay';
 import {
   ALARM_PROFILES,
@@ -912,7 +912,7 @@ export default function App() {
 
             {/* Asymmetric Desktop Split Console */}
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-              {/* Left Stage (7 cols): Live Acoustic Beacon + QR Pairing */}
+              {/* Left Stage (7 cols): Live Acoustic Beacon + Android Install Guide */}
               <div className="lg:col-span-7 space-y-6">
                 <AcousticBeacon
                   deviceName={laptopDevice?.name ?? 'My Laptop'}
@@ -930,7 +930,7 @@ export default function App() {
                   onTestRing={() => void handleTestRing()}
                 />
 
-                <QRCodeCard
+                <AndroidInstallCard
                   deviceId={laptopDevice?.id ?? null}
                   deviceName={laptopDevice?.name ?? 'My Laptop'}
                   onOpenRemote={() => handleSwitchView('remote')}

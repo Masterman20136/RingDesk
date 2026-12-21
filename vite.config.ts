@@ -28,7 +28,7 @@ export default defineConfig(() => {
           name: 'RingDesk — Laptop Finder',
           short_name: 'RingDesk',
           description:
-            'Pair your laptop and Android phone permanently via QR code and ring your laptop loudly with one tap.',
+            'Ring your Windows laptop loudly from your Android phone with one tap.',
           theme_color: '#090B0E',
           background_color: '#090B0E',
           display: 'standalone',

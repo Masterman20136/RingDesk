@@ -1,6 +1,6 @@
 {
   "name": "RingDesk",
-  "description": "Pair your laptop and Android phone permanently via QR code and ring your laptop loudly with one tap.",
+  "description": "Ring your Windows laptop loudly from your Android phone with one tap.",
   "requestFramePermissions": [],
   "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
 }
