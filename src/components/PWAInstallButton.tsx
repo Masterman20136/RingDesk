@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Download, Laptop, Smartphone, X } from 'lucide-react';
 import { usePWAInstall } from '../hooks/usePWAInstall';
-import { downloadDesktopLauncher, getDefaultPublicUrl } from '../lib/appUrl';
+import { downloadAndroidHtmlLauncher, downloadDesktopLauncher, getDefaultPublicUrl } from '../lib/appUrl';
 
 interface PWAInstallButtonProps {
   label?: string;
@@ -161,17 +161,31 @@ export function PWAInstallButton({
                   <li>Tap <strong className="text-white">Add</strong>.</li>
                 </ol>
               ) : (
-                <ol className="space-y-1.5 text-xs text-[#CBD5E1] leading-relaxed list-decimal list-inside">
-                  <li>
-                    Scan the QR code and make sure the link opens in{' '}
-                    <strong className="text-white">Chrome</strong> (not a scanner preview window).
-                  </li>
-                  <li>
-                    Tap the prominent <strong className="text-white">Install RingDesk</strong> button at the top, or tap Chrome's <strong className="text-white">⋮</strong> menu →{' '}
-                    <strong className="text-white">Install app</strong> / <strong className="text-white">Add to Home screen</strong>.
-                  </li>
-                  <li>Sign in once with Google—your phone stays paired forever.</li>
-                </ol>
+                <>
+                  <ol className="space-y-1.5 text-xs text-[#CBD5E1] leading-relaxed list-decimal list-inside">
+                    <li>
+                      Tap <strong className="text-white">Install RingDesk</strong> at the top, or Chrome's <strong className="text-white">⋮</strong> menu →{' '}
+                      <strong className="text-white">Install app</strong> / <strong className="text-white">Add to Home screen</strong>.
+                    </li>
+                    <li>Sign in once with the same Gmail used on your laptop—it stays paired forever.</li>
+                  </ol>
+                  <div className="pt-2 border-t border-[#1D2430] space-y-2">
+                    <div className="text-[11px] text-[#94A3B8]">
+                      <code className="text-[#CBD5E1]">.bat</code> files only run on Windows—send this Android link/launcher to WhatsApp instead:
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        const file = downloadAndroidHtmlLauncher(publicUrl);
+                        onToast?.(`Downloaded ${file}`);
+                      }}
+                      className="inline-flex items-center gap-1.5 rounded-lg border border-[#2A3342] bg-[#171C24] px-3 py-2 text-xs font-semibold text-white hover:border-[#FF5A1F]/60 transition-colors cursor-pointer"
+                    >
+                      <Download className="w-3.5 h-3.5 text-[#FF5A1F]" />
+                      Download Android Launcher (.html)
+                    </button>
+                  </div>
+                </>
               )}
             </div>
 

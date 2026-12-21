@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 import QRCode from 'qrcode';
-import { Check, Copy, Download, ExternalLink, Pencil, Smartphone } from 'lucide-react';
+import { Check, Copy, Download, ExternalLink, MessageCircle, Pencil, Smartphone } from 'lucide-react';
 import {
+  downloadAndroidHtmlLauncher,
   getDefaultPublicUrl,
   hasCustomPublicUrl,
   isDevPreviewOrigin,
@@ -206,6 +207,26 @@ export function QRCodeCard({
             >
               <Download className="w-3.5 h-3.5" />
               Save QR
+            </button>
+            <a
+              href={`https://wa.me/?text=${encodeURIComponent(`Open RingDesk on Android to ring my laptop: ${targetUrl}`)}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1.5 rounded-lg border border-[#10B981]/50 bg-[#10B981]/10 px-3 py-2 text-xs font-semibold text-[#6EE7B7] hover:bg-[#10B981]/20 transition-colors whitespace-nowrap"
+            >
+              <MessageCircle className="w-3.5 h-3.5" />
+              WhatsApp
+            </a>
+            <button
+              type="button"
+              onClick={() => {
+                const file = downloadAndroidHtmlLauncher(baseUrl);
+                onCopyToast(`Downloaded ${file}`);
+              }}
+              className="inline-flex items-center gap-1.5 rounded-lg border border-[#2A3342] bg-[#171C24] px-3 py-2 text-xs font-semibold text-[#F1F5F9] hover:border-[#FF5A1F]/60 transition-colors cursor-pointer whitespace-nowrap"
+            >
+              <Download className="w-3.5 h-3.5 text-[#FF5A1F]" />
+              Android File (.html)
             </button>
             <button
               type="button"

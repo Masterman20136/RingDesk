@@ -150,6 +150,55 @@ export function downloadDesktopLauncher(
   return filename;
 }
 
+export function downloadAndroidHtmlLauncher(appUrl: string): string {
+  const separator = appUrl.includes('?') ? '&' : '?';
+  const target = `${appUrl}${separator}mode=remote&install=1`;
+  const escapedHref = target
+    .replace(/&/g, '&amp;')
+    .replace(/"/g, '&quot;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;');
+  const jsUrl = JSON.stringify(target);
+  const filename = 'Open-RingDesk-Android.html';
+  const html = [
+    '<!doctype html>',
+    '<html lang="en">',
+    '<head>',
+    '  <meta charset="UTF-8" />',
+    '  <meta name="viewport" content="width=device-width, initial-scale=1.0" />',
+    '  <title>Open RingDesk</title>',
+    '  <style>',
+    '    body { margin: 0; min-height: 100vh; display: flex; align-items: center; justify-content: center; background: #090B0E; color: #F1F5F9; font-family: system-ui, -apple-system, sans-serif; padding: 24px; text-align: center; }',
+    '    .card { max-width: 360px; width: 100%; border: 1px solid #222934; background: #11151B; border-radius: 20px; padding: 32px 24px; }',
+    '    h1 { margin: 0 0 8px; font-size: 24px; }',
+    '    p { margin: 0 0 24px; color: #94A3B8; font-size: 14px; line-height: 1.5; }',
+    '    a { display: inline-block; width: 100%; box-sizing: border-box; background: #FF5A1F; color: #fff; text-decoration: none; font-weight: 600; font-size: 16px; padding: 14px 20px; border-radius: 12px; }',
+    '  </style>',
+    '</head>',
+    '<body>',
+    '  <div class="card">',
+    '    <h1>RingDesk</h1>',
+    '    <p>Tap below to open RingDesk in Chrome on Android and add it to your home screen.</p>',
+    `    <a href="${escapedHref}">Open &amp; Install RingDesk</a>`,
+    '  </div>',
+    `  <script>setTimeout(function(){window.location.href=${jsUrl};},300);</script>`,
+    '</body>',
+    '</html>',
+    '',
+  ].join('\n');
+
+  const blob = new Blob([html], { type: 'text/html;charset=utf-8' });
+  const blobUrl = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = blobUrl;
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(blobUrl);
+  return filename;
+}
+
 export function isLikelyInAppBrowser(): boolean {
   if (typeof navigator === 'undefined') return false;
   const ua = navigator.userAgent.toLowerCase();
