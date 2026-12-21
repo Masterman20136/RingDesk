@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Download, Laptop, Volume2, VolumeX } from 'lucide-react';
+import { Download, Laptop, Volume2, VolumeX, X } from 'lucide-react';
 import { usePWAInstall } from '../hooks/usePWAInstall';
 import { isLikelyInAppBrowser } from '../lib/appUrl';
 import {
@@ -42,7 +42,20 @@ export function AndroidRemoteView({
 }: AndroidRemoteViewProps) {
   const { isInstallable, isInstalled, isIOS, install } = usePWAInstall();
   const [showManualSteps, setShowManualSteps] = useState(highlightInstall);
+  const [installDismissed, setInstallDismissed] = useState<boolean>(() => {
+    if (typeof window === 'undefined') return false;
+    return window.localStorage.getItem('ringdesk_install_banner_dismissed') === '1';
+  });
   const inAppBrowser = isLikelyInAppBrowser();
+
+  const dismissInstallBanner = () => {
+    setInstallDismissed(true);
+    try {
+      window.localStorage.setItem('ringdesk_install_banner_dismissed', '1');
+    } catch {
+      // Ignore storage failures
+    }
+  };
 
   const isRinging = selectedDevice ? selectedDevice.isRinging : false;
   const online = selectedDevice ? isDeviceOnline(selectedDevice.lastSeenAt) : false;
@@ -82,7 +95,7 @@ export function AndroidRemoteView({
       <div className="w-full max-w-md min-h-[calc(100dvh-110px)] md:min-h-0 md:border md:border-[#222934] md:bg-[#0D1015] md:rounded-[2rem] md:p-7 flex flex-col justify-between py-4 px-2">
         {/* Top device readout + prominent Android install prompt */}
         <div className="w-full space-y-3.5">
-          {!isInstalled && (
+          {!isInstalled && !installDismissed && (
             <div
               onClick={() => {
                 if (isInstallable) void handleInstallClick();
@@ -95,7 +108,7 @@ export function AndroidRemoteView({
                   : 'border-[#222934] bg-[#11151B]'
               }`}
             >
-              <div className="flex items-center justify-between gap-3">
+              <div className="flex items-center justify-between gap-2.5">
                 <div className="min-w-0">
                   <div className="text-xs font-semibold text-white">
                     {isInstallable
@@ -108,17 +121,30 @@ export function AndroidRemoteView({
                       : 'Tap Install to put RingDesk on your phone.'}
                   </div>
                 </div>
-                <button
-                  type="button"
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    void handleInstallClick();
-                  }}
-                  className="inline-flex items-center gap-1.5 rounded-lg bg-[#FF5A1F] px-3 py-2 text-xs font-semibold text-white hover:bg-[#E04D18] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
-                >
-                  <Download className="w-3.5 h-3.5" />
-                  {isInstallable ? 'Install Now' : 'How'}
-                </button>
+                <div className="flex items-center gap-1.5 shrink-0">
+                  <button
+                    type="button"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      void handleInstallClick();
+                    }}
+                    className="inline-flex items-center gap-1.5 rounded-lg bg-[#FF5A1F] px-3 py-2 text-xs font-semibold text-white hover:bg-[#E04D18] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                  >
+                    <Download className="w-3.5 h-3.5" />
+                    {isInstallable ? 'Install Now' : 'How'}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      dismissInstallBanner();
+                    }}
+                    aria-label="Hide install banner"
+                    className="p-2 rounded-lg text-[#94A3B8] hover:text-white transition-colors cursor-pointer"
+                  >
+                    <X className="w-3.5 h-3.5" />
+                  </button>
+                </div>
               </div>
 
               {showManualSteps && !isInstallable && (
@@ -200,14 +226,14 @@ export function AndroidRemoteView({
           {!isSignedIn && (
             <div className="border border-[#222934] bg-[#11151B] rounded-xl p-4 text-center space-y-3">
               <p className="text-xs text-[#CBD5E1] leading-relaxed">
-                Sign in once with your Google account to connect directly to your laptop forever.
+                Sign in with the same <strong className="text-white">Gmail account</strong> used on your laptop. Tapping <strong className="text-white">Ring Laptop</strong> will sound the alarm on your laptop only—never on this phone.
               </p>
               <button
                 type="button"
                 onClick={onSignIn}
                 className="w-full min-h-[44px] rounded-lg bg-[#FF5A1F] text-sm font-semibold text-white hover:bg-[#E04D18] transition-colors cursor-pointer"
               >
-                Sign in with Google
+                Sign in with Gmail
               </button>
             </div>
           )}

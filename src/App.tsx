@@ -49,6 +49,11 @@ const LS_DEVICE_ID = 'ringdesk_laptop_device_id';
 const LS_REMOTE_MODE = 'ringdesk_default_mode';
 const LS_REMOTE_DEVICE = 'ringdesk_remote_device_id';
 
+function isPhoneBrowser(): boolean {
+  if (typeof navigator === 'undefined') return false;
+  return /android|iphone|ipod/i.test(navigator.userAgent);
+}
+
 function readInitialView(): AppView {
   if (typeof window === 'undefined') return 'station';
   const params = new URLSearchParams(window.location.search);
@@ -61,10 +66,15 @@ function readInitialView(): AppView {
     }
     return 'remote';
   }
-  if (window.localStorage.getItem(LS_REMOTE_MODE) === 'remote') {
-    return 'remote';
+  if (mode === 'station') {
+    window.localStorage.setItem(LS_REMOTE_MODE, 'station');
+    return 'station';
   }
-  return 'station';
+  const savedMode = window.localStorage.getItem(LS_REMOTE_MODE);
+  if (savedMode === 'remote') return 'remote';
+  if (savedMode === 'station') return 'station';
+  // Automatically launch directly into the Ring Laptop remote on Android/iOS phones
+  return isPhoneBrowser() ? 'remote' : 'station';
 }
 
 function getOrCreateLocalDeviceId(): string {
@@ -80,6 +90,7 @@ function getOrCreateLocalDeviceId(): string {
 export default function App() {
   const isOnline = useOnlineStatus();
   const wakeLock = useWakeLock();
+  const [isPhone] = useState<boolean>(() => isPhoneBrowser());
 
   const [view, setView] = useState<AppView>(() => readInitialView());
   const [highlightInstall] = useState<boolean>(() => {
@@ -152,8 +163,10 @@ export default function App() {
 
   const activeProfile: AlarmProfile = laptopDevice?.alarmProfile ?? localProfile;
   const activeVolume: number = laptopDevice?.volume ?? localVolume;
-  const isRingingActive =
-    view !== 'remote' ? Boolean(laptopDevice?.isRinging || localRinging) : false;
+  // Phones NEVER ring locally; desktop ALWAYS rings when triggered from phone or website
+  const isRingingActive = !isPhone
+    ? Boolean(laptopDevice?.isRinging || localRinging)
+    : false;
   const activeRingSource: RingSource = laptopDevice?.isRinging
     ? laptopDevice.lastRingSource
     : localRingSource;
@@ -215,10 +228,10 @@ export default function App() {
     return unsub;
   }, [authReady, uid]);
 
-  // 3. Auto-register laptop device on first sign-in in Station view
+  // 3. Auto-register laptop device on first sign-in (NEVER from a phone browser)
   useEffect(() => {
     if (!authReady || !uid || !devicesLoaded) return;
-    if (view === 'remote') return;
+    if (isPhone || view === 'remote') return;
     if (devices.some((d) => d.id === laptopDeviceId)) return;
     if (devices.length > 0) {
       // Adopt first existing laptop seamlessly so returning user keeps same pairing
@@ -259,10 +272,10 @@ export default function App() {
     }
   }, [laptopDevice, editingName]);
 
-  // 4. Laptop presence heartbeat every 60s when Station/History open (quota-friendly)
+  // 4. Laptop presence heartbeat every 60s when running on desktop (NEVER from a phone)
   const laptopDocId = laptopDevice?.id ?? null;
   useEffect(() => {
-    if (!authReady || !uid || !laptopDocId || view === 'remote') return;
+    if (!authReady || !uid || !laptopDocId || isPhone) return;
 
     const sendHeartbeat = async () => {
       try {
@@ -317,8 +330,8 @@ export default function App() {
 
   // 6. Trigger laptop Web Audio Siren & OS notification when Firestore says isRinging = true
   useEffect(() => {
-    if (view === 'remote') {
-      // Android controller should never blast its own speaker
+    if (isPhone) {
+      // Android/iPhone controllers must NEVER blast their own speaker
       sirenEngine.stop();
       wasRemoteRingingRef.current = Boolean(remoteTargetDevice?.isRinging);
       return;
@@ -370,7 +383,7 @@ export default function App() {
       }
       lastPlayedSessionRef.current = '';
     }
-  }, [laptopDevice, view, localRinging, remoteTargetDevice]);
+  }, [laptopDevice, isPhone, localRinging, remoteTargetDevice]);
 
   // Stop siren on unmount
   useEffect(() => {
@@ -430,6 +443,8 @@ export default function App() {
         showToast(
           `Add ${window.location.hostname} to Firebase Auth → Authorized domains`
         );
+      } else if (msg.includes('popup-blocked')) {
+        showToast('Pop-up blocked—allow pop-ups in your browser and tap Sign in again');
       } else if (!msg.includes('popup-closed-by-user')) {
         showToast('Could not complete Google sign-in');
       }
@@ -564,6 +579,10 @@ export default function App() {
   };
 
   const handleTestRing = async () => {
+    if (isPhone) {
+      await handleRemoteRing(activeProfile);
+      return;
+    }
     setLocalRingSource('desktop-test');
     setLocalRingStartMs(Date.now());
     setLocalRinging(true);
@@ -591,9 +610,19 @@ export default function App() {
 
   const handleRemoteRing = async (profile: AlarmProfile) => {
     setLocalProfile(profile);
-    if (!user || !remoteTargetDevice) {
-      // Allow immediate local preview ring if testing without sign-in
+    if (!user) {
+      if (isPhone) {
+        showToast('Sign in with Gmail first to ring your laptop');
+        return;
+      }
+      // On desktop preview without sign-in, ring the laptop locally
       void handleTestRing();
+      return;
+    }
+    if (!remoteTargetDevice) {
+      showToast(
+        'Open RingDesk on your laptop and sign in with the same Gmail first'
+      );
       return;
     }
     setBusyAction(true);
@@ -602,13 +631,17 @@ export default function App() {
     try {
       await updateDoc(doc(db, 'devices', remoteTargetDevice.id), {
         isRinging: true,
-        lastRingSource: 'android',
+        lastRingSource: isPhone ? 'android' : 'desktop-test',
         ringSessionId: sessionId,
         ringStartedAt: serverTimestamp(),
         alarmProfile: profile,
         updatedAt: serverTimestamp(),
       });
-      showToast(`Ringing ${remoteTargetDevice.name}`);
+      showToast(
+        isPhone
+          ? `Sent loud ring to ${remoteTargetDevice.name}`
+          : `Ringing ${remoteTargetDevice.name} right here`
+      );
     } catch (error) {
       handleFirestoreError(error, OperationType.UPDATE, path);
     } finally {
