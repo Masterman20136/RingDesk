@@ -206,23 +206,78 @@ export function BackgroundGuardCard({
         </p>
       </div>
 
-      {/* Honest OS hardware limits */}
-      <div className="pt-4 border-t border-[#1D2430] space-y-2 text-xs">
-        <div className="flex items-center justify-between gap-4">
-          <span className="text-[#CBD5E1]">Window closed (Tray ON)</span>
-          <span className="text-[#10B981] font-medium whitespace-nowrap">Works automatically</span>
+      {/* Honest OS hardware limits + Windows lid-closed & Wi-Fi setup */}
+      <div className="pt-4 border-t border-[#1D2430] space-y-3 text-xs">
+        <div className="space-y-1.5">
+          <div className="flex items-center justify-between gap-4">
+            <span className="text-[#CBD5E1]">Window closed (Tray ON)</span>
+            <span className="text-[#10B981] font-medium whitespace-nowrap">Works automatically</span>
+          </div>
+          <div className="flex items-center justify-between gap-4">
+            <span className="text-[#CBD5E1]">Screen locked / Screen off</span>
+            <span className="text-[#10B981] font-medium whitespace-nowrap">Works with Tray ON</span>
+          </div>
+          <div className="flex items-center justify-between gap-4">
+            <span className="text-[#CBD5E1]">Lid closed (after setup below)</span>
+            <span className="text-[#10B981] font-medium whitespace-nowrap">Works while plugged in</span>
+          </div>
+          <div className="flex items-center justify-between gap-4">
+            <span className="text-[#CBD5E1]">Manual &ldquo;Sleep&rdquo; mode</span>
+            <span className="text-[#F59E0B] font-medium whitespace-nowrap">Windows pauses apps</span>
+          </div>
         </div>
-        <div className="flex items-center justify-between gap-4">
-          <span className="text-[#CBD5E1]">Screen off / Idle laptop</span>
-          <span className="text-[#10B981] font-medium whitespace-nowrap">Works with Tray ON</span>
+
+        <div className="space-y-3">
+          {/* Option 1 — Preferred / Recommended */}
+          <div className="rounded-xl border border-[#10B981]/50 bg-[#10B981]/8 p-3.5 space-y-2">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="text-xs font-semibold text-white">
+                Option 1: Keep Wi-Fi Active When Closing the Lid
+              </div>
+              <span className="text-[10px] font-semibold uppercase tracking-wide text-[#6EE7B7]">
+                Recommended
+              </span>
+            </div>
+            <p className="text-[11px] text-[#CBD5E1] leading-relaxed">
+              Best for RingDesk, downloads &amp; background tasks—configures Windows to turn off only the display rather than sleeping:
+            </p>
+            <ol className="space-y-1 text-[11px] text-[#CBD5E1] leading-relaxed list-decimal list-inside">
+              <li>
+                Open the Start Menu, type <strong className="text-white">Control Panel</strong>, and press Enter.
+              </li>
+              <li>
+                Go to <strong className="text-white">Hardware and Sound → Power Options → Choose what closing the lid does</strong> (on the left sidebar).
+              </li>
+              <li>
+                Next to <strong className="text-white">When I close the lid</strong>, set the <strong className="text-white">Plugged in</strong> dropdown to <strong className="text-white">Do nothing</strong> (you can leave <em>On battery</em> set to <em>Sleep</em> to save battery).
+              </li>
+              <li>
+                Click <strong className="text-white">Save changes</strong>.
+              </li>
+            </ol>
+          </div>
+
+          {/* Option 2 — Secondary */}
+          <div className="rounded-xl border border-[#1E2530] bg-[#0D1015] p-3.5 space-y-2">
+            <div className="text-xs font-semibold text-[#CBD5E1]">
+              Option 2: Allow Wi-Fi During Modern Standby (Connected Sleep)
+            </div>
+            <p className="text-[11px] text-[#94A3B8] leading-relaxed">
+              Modern Windows 10 and 11 laptops use Modern Standby (S0 Low Power Idle), which allows the Wi-Fi card to stay connected during sleep if enabled:
+            </p>
+            <ol className="space-y-1 text-[11px] text-[#94A3B8] leading-relaxed list-decimal list-inside">
+              <li>
+                Open <strong className="text-[#CBD5E1]">Settings (Win + I) → System → Power &amp; battery</strong>.
+              </li>
+              <li>
+                Look for a setting under <strong className="text-[#CBD5E1]">Screen and sleep</strong> or <strong className="text-[#CBD5E1]">Power</strong> labeled <strong className="text-[#CBD5E1]">Network connection</strong> (or <em>When my PC is asleep and on battery power, disconnect from the network</em>) and set it to <strong className="text-[#CBD5E1]">Always</strong> or <strong className="text-[#CBD5E1]">Never</strong> (depending on the phrasing on your Windows build).
+              </li>
+            </ol>
+            <p className="text-[11px] text-[#64748B] leading-relaxed">
+              Note: If you do not see this option, your laptop uses traditional S3 sleep, which physically cuts power to the Wi-Fi card during sleep.
+            </p>
+          </div>
         </div>
-        <div className="flex items-center justify-between gap-4">
-          <span className="text-[#CBD5E1]">Manual Sleep / Lid closed</span>
-          <span className="text-[#F59E0B] font-medium whitespace-nowrap">Windows hardware limit</span>
-        </div>
-        <p className="pt-1 text-[11px] text-[#64748B] leading-relaxed">
-          Clicking <strong>Sleep</strong> or closing your lid cuts power to Wi-Fi and speakers—no app can ring while suspended. To leave the lid shut safely while plugged in, set <em>Control Panel → Power Options → Choose what closing the lid does → Plugged in: Do nothing</em>.
-        </p>
       </div>
     </div>
   );

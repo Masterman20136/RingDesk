@@ -39,10 +39,22 @@ Ring your Windows laptop loudly from your Android phone with one tap. Your phone
 
 ---
 
-## Important Note About Sleep & Closing the Lid
+## How to Keep Wi-Fi Active When Closing the Lid (Windows)
 
-No browser or app can ring a laptop during **manual Sleep** or after **closing the lid**, because Windows cuts power to Wi-Fi and speakers.
+### Option 1: Keep Wi-Fi Active When Closing the Lid *(Recommended — Best for RingDesk, Downloads & Background Tasks)*
 
-- **Window closed (Tray ON):** Works automatically.
-- **Screen off / Idle laptop:** Works with Tray ON.
-- **Lid closed while plugged in:** Open **Control Panel → Power Options → Choose what closing the lid does** and set **Plugged in** to **Do nothing**.
+If you want your laptop to stay online with the lid closed (for example, while downloading large files or running scripts), configure Windows to turn off only the display rather than sleeping:
+
+1. Open the **Start Menu**, type **Control Panel**, and press **Enter**.
+2. Go to **Hardware and Sound → Power Options → Choose what closing the lid does** (on the left sidebar).
+3. Next to **When I close the lid**, set the **Plugged in** dropdown to **Do nothing** (you can leave **On battery** set to **Sleep** to save battery).
+4. Click **Save changes**.
+
+### Option 2: Allow Wi-Fi During Modern Standby (Connected Sleep)
+
+Modern Windows 10 and 11 laptops use Modern Standby (S0 Low Power Idle), which allows the Wi-Fi card to stay connected during sleep if enabled:
+
+1. Open **Settings (Win + I) → System → Power & battery**.
+2. Look for a setting under **Screen and sleep** or **Power** labeled **Network connection** (or *When my PC is asleep and on battery power, disconnect from the network*) and set it to **Always** or **Never** (depending on the phrasing on your Windows build).
+
+*(Note: If you do not see this option, your laptop uses traditional S3 sleep, which physically cuts power to the Wi-Fi card during sleep.)*
