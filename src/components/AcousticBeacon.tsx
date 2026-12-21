@@ -3,6 +3,7 @@ import { formatElapsed, getProfileMeta, type AlarmProfile } from '../types';
 
 interface AcousticBeaconProps {
   deviceName: string;
+  systemEnabled?: boolean;
   isArmed: boolean;
   isRinging: boolean;
   elapsedSec: number;
@@ -18,6 +19,7 @@ interface AcousticBeaconProps {
 
 export function AcousticBeacon({
   deviceName,
+  systemEnabled = true,
   isArmed,
   isRinging,
   elapsedSec,
@@ -40,18 +42,22 @@ export function AcousticBeacon({
         <div className="flex items-center gap-2 text-xs text-[#94A3B8]">
           <span
             className={`font-medium ${
-              isRinging
-                ? 'text-[#EF4444]'
-                : isArmed
-                  ? 'text-[#10B981]'
-                  : 'text-[#F59E0B]'
+              !systemEnabled
+                ? 'text-[#64748B]'
+                : isRinging
+                  ? 'text-[#EF4444]'
+                  : isArmed
+                    ? 'text-[#10B981]'
+                    : 'text-[#F59E0B]'
             }`}
           >
-            {isRinging
-              ? '● Alarm Active'
-              : isArmed
-                ? '● Speaker Armed'
-                : '● Click Arm to Unlock Sound'}
+            {!systemEnabled
+              ? '● System OFF (Paused)'
+              : isRinging
+                ? '● Alarm Active'
+                : isArmed
+                  ? '● Speaker Armed'
+                  : '● Click Arm to Unlock Sound'}
           </span>
           <span aria-hidden="true">·</span>
           <span>{isOnline ? 'Connected' : 'Offline'}</span>
@@ -82,16 +88,25 @@ export function AcousticBeacon({
           {/* Core interactive button */}
           <button
             type="button"
-            onClick={isRinging ? onStop : isArmed ? onTestRing : onArm}
+            onClick={isRinging ? onStop : systemEnabled && isArmed ? onTestRing : onArm}
             className={`relative z-10 w-32 h-32 rounded-full flex flex-col items-center justify-center gap-1.5 transition-transform duration-150 active:scale-95 cursor-pointer border ${
-              isRinging
-                ? 'bg-[#EF4444] border-[#FCA5A5]/40 text-white'
-                : isArmed
-                  ? 'bg-[#171C24] border-[#FF5A1F]/70 text-white hover:bg-[#1E2430]'
-                  : 'bg-[#FF5A1F] border-[#FF855A]/50 text-white hover:bg-[#E04D18]'
+              !systemEnabled
+                ? 'bg-[#171C24] border-[#334155] text-[#CBD5E1] hover:border-[#10B981]/60 hover:text-white'
+                : isRinging
+                  ? 'bg-[#EF4444] border-[#FCA5A5]/40 text-white'
+                  : isArmed
+                    ? 'bg-[#171C24] border-[#FF5A1F]/70 text-white hover:bg-[#1E2430]'
+                    : 'bg-[#FF5A1F] border-[#FF855A]/50 text-white hover:bg-[#E04D18]'
             }`}
           >
-            {isRinging ? (
+            {!systemEnabled ? (
+              <>
+                <VolumeX className="w-7 h-7 text-[#64748B]" />
+                <span className="font-display text-xs font-semibold tracking-wide">
+                  Turn ON
+                </span>
+              </>
+            ) : isRinging ? (
               <>
                 <VolumeX className="w-7 h-7" />
                 <span className="font-display text-xs font-semibold tracking-wide">
@@ -117,14 +132,20 @@ export function AcousticBeacon({
         </div>
 
         <h2 className="mt-6 font-display text-2xl font-semibold tracking-tight text-white text-center text-balance">
-          {isRinging ? `${deviceName} is ringing` : deviceName}
+          {!systemEnabled
+            ? `${deviceName} is paused`
+            : isRinging
+              ? `${deviceName} is ringing`
+              : deviceName}
         </h2>
         <p className="mt-1.5 text-sm text-[#94A3B8] text-center max-w-md">
-          {isRinging
-            ? `Active for ${formatElapsed(elapsedSec)} using ${profile.label}. Press Space or click Stop.`
-            : isArmed
-              ? `${profile.label} ready at ${volumePct}% output. Tap Ring Laptop on your Android phone anytime.`
-              : 'Click Arm Speaker once so your browser permits instant loud audio when your phone calls.'}
+          {!systemEnabled
+            ? 'Receiver is turned OFF. Normal sleep is allowed and remote rings are paused until you turn it back ON.'
+            : isRinging
+              ? `Active for ${formatElapsed(elapsedSec)} using ${profile.label}. Press Space or click Stop.`
+              : isArmed
+                ? `${profile.label} ready at ${volumePct}% output. Tap Ring Laptop on your Android phone anytime.`
+                : 'Click Arm Speaker once so your browser permits instant loud audio when your phone calls.'}
         </p>
       </div>
 

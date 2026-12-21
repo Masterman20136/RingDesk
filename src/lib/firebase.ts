@@ -5,13 +5,24 @@ import {
   GoogleAuthProvider,
   setPersistence,
 } from 'firebase/auth';
-import { doc, getDocFromServer, getFirestore } from 'firebase/firestore';
+import {
+  doc,
+  getDocFromServer,
+  initializeFirestore,
+} from 'firebase/firestore';
 import firebaseConfig from '../../firebase-applet-config.json';
 
 const app = initializeApp(firebaseConfig);
 
-// CRITICAL: Explicit database ID provisioned for this applet
-export const db = getFirestore(app, firebaseConfig.firestoreDatabaseId);
+// CRITICAL: Explicit database ID provisioned for this applet.
+// experimentalAutoDetectLongPolling prevents 10s backend timeouts inside strict
+// networks, proxies, mobile hotspots, and sandboxed preview iframes.
+export const db = initializeFirestore(
+  app,
+  { experimentalAutoDetectLongPolling: true },
+  firebaseConfig.firestoreDatabaseId
+);
+
 export const auth = getAuth(app);
 export const googleProvider = new GoogleAuthProvider();
 
@@ -76,8 +87,15 @@ async function testConnection(): Promise<void> {
   try {
     await getDocFromServer(doc(db, 'test', 'connection'));
   } catch (error) {
-    if (error instanceof Error && error.message.includes('the client is offline')) {
-      console.error('Please check your Firebase configuration.');
+    // Only warn on real network offline failures, ignoring expected security rule denials
+    if (
+      error instanceof Error &&
+      !error.message.includes('permission-denied') &&
+      error.message.includes('the client is offline')
+    ) {
+      console.warn(
+        'Firestore is temporarily offline — retrying with long-polling when network is available.'
+      );
     }
   }
 }

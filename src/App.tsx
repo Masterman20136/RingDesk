@@ -13,7 +13,7 @@ import {
   where,
   type Timestamp,
 } from 'firebase/firestore';
-import { Check, LogIn, LogOut, Pencil, Play, Volume2, WifiOff } from 'lucide-react';
+import { Check, LogIn, LogOut, Pencil, Play, Power, Volume2, WifiOff } from 'lucide-react';
 import {
   auth,
   db,
@@ -48,6 +48,7 @@ import {
 const LS_DEVICE_ID = 'ringdesk_laptop_device_id';
 const LS_REMOTE_MODE = 'ringdesk_default_mode';
 const LS_REMOTE_DEVICE = 'ringdesk_remote_device_id';
+const LS_SYSTEM_ENABLED = 'ringdesk_system_enabled';
 
 function isPhoneBrowser(): boolean {
   if (typeof navigator === 'undefined') return false;
@@ -115,6 +116,10 @@ export default function App() {
   const [historyLoading, setHistoryLoading] = useState(false);
 
   // Audio & local fallback state (also enables instant local testing before sign-in)
+  const [systemEnabled, setSystemEnabled] = useState<boolean>(() => {
+    if (typeof window === 'undefined') return true;
+    return window.localStorage.getItem(LS_SYSTEM_ENABLED) !== '0';
+  });
   const [isArmed, setIsArmed] = useState(false);
   const [isKeepAliveActive, setIsKeepAliveActive] = useState(false);
   const [autoplayBlocked, setAutoplayBlocked] = useState(false);
@@ -163,10 +168,11 @@ export default function App() {
 
   const activeProfile: AlarmProfile = laptopDevice?.alarmProfile ?? localProfile;
   const activeVolume: number = laptopDevice?.volume ?? localVolume;
-  // Phones NEVER ring locally; desktop ALWAYS rings when triggered from phone or website
-  const isRingingActive = !isPhone
-    ? Boolean(laptopDevice?.isRinging || localRinging)
-    : false;
+  // Phones NEVER ring locally; desktop ALWAYS rings when ON and triggered from phone or website
+  const isRingingActive =
+    !isPhone && systemEnabled
+      ? Boolean(laptopDevice?.isRinging || localRinging)
+      : false;
   const activeRingSource: RingSource = laptopDevice?.isRinging
     ? laptopDevice.lastRingSource
     : localRingSource;
@@ -272,10 +278,10 @@ export default function App() {
     }
   }, [laptopDevice, editingName]);
 
-  // 4. Laptop presence heartbeat every 60s when running on desktop (NEVER from a phone)
+  // 4. Laptop presence heartbeat every 60s when running on desktop & ON (NEVER from a phone)
   const laptopDocId = laptopDevice?.id ?? null;
   useEffect(() => {
-    if (!authReady || !uid || !laptopDocId || isPhone) return;
+    if (!authReady || !uid || !laptopDocId || isPhone || !systemEnabled) return;
 
     const sendHeartbeat = async () => {
       try {
@@ -330,8 +336,8 @@ export default function App() {
 
   // 6. Trigger laptop Web Audio Siren & OS notification when Firestore says isRinging = true
   useEffect(() => {
-    if (isPhone) {
-      // Android/iPhone controllers must NEVER blast their own speaker
+    if (isPhone || !systemEnabled) {
+      // Android/iPhone controllers or paused laptop must NEVER blast their own speaker
       sirenEngine.stop();
       wasRemoteRingingRef.current = Boolean(remoteTargetDevice?.isRinging);
       return;
@@ -383,7 +389,7 @@ export default function App() {
       }
       lastPlayedSessionRef.current = '';
     }
-  }, [laptopDevice, isPhone, localRinging, remoteTargetDevice]);
+  }, [laptopDevice, isPhone, systemEnabled, localRinging, remoteTargetDevice]);
 
   // Stop siren on unmount
   useEffect(() => {
@@ -461,7 +467,36 @@ export default function App() {
     showToast('Signed out');
   };
 
+  const handleToggleSystem = async () => {
+    const next = !systemEnabled;
+    setSystemEnabled(next);
+    window.localStorage.setItem(LS_SYSTEM_ENABLED, next ? '1' : '0');
+    if (next) {
+      const ok = await sirenEngine.unlock(true);
+      setIsArmed(ok);
+      setAutoplayBlocked(false);
+      if (ok) {
+        const keepAliveOk = await sirenEngine.startKeepAlive();
+        setIsKeepAliveActive(keepAliveOk);
+        await wakeLock.request();
+      }
+      showToast('RingDesk receiver turned ON');
+    } else {
+      sirenEngine.stop();
+      sirenEngine.stopKeepAlive();
+      setIsKeepAliveActive(false);
+      setLocalRinging(false);
+      setAutoplayBlocked(false);
+      await wakeLock.release();
+      showToast('RingDesk receiver turned OFF');
+    }
+  };
+
   const handleArmSpeaker = async () => {
+    if (!systemEnabled) {
+      setSystemEnabled(true);
+      window.localStorage.setItem(LS_SYSTEM_ENABLED, '1');
+    }
     const ok = await sirenEngine.unlock(true);
     setIsArmed(ok);
     setAutoplayBlocked(false);
@@ -834,6 +869,20 @@ export default function App() {
               </div>
 
               <div className="flex items-center gap-2.5 shrink-0 flex-wrap">
+                {!isPhone && (
+                  <button
+                    type="button"
+                    onClick={() => void handleToggleSystem()}
+                    className={`inline-flex items-center gap-1.5 rounded-lg border px-3 py-2 text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap ${
+                      systemEnabled
+                        ? 'border-[#10B981]/50 bg-[#10B981]/12 text-[#6EE7B7] hover:bg-[#10B981]/20'
+                        : 'border-[#2A3342] bg-[#11151B] text-[#94A3B8] hover:text-white'
+                    }`}
+                  >
+                    <Power className="w-3.5 h-3.5" />
+                    System {systemEnabled ? 'ON' : 'OFF'}
+                  </button>
+                )}
                 <PWAInstallButton
                   label="Download Desktop App"
                   variant="subtle"
@@ -867,6 +916,7 @@ export default function App() {
               <div className="lg:col-span-7 space-y-6">
                 <AcousticBeacon
                   deviceName={laptopDevice?.name ?? 'My Laptop'}
+                  systemEnabled={systemEnabled}
                   isArmed={isArmed}
                   isRinging={isRingingActive}
                   elapsedSec={ringElapsedSec}
@@ -981,9 +1031,11 @@ export default function App() {
                 </div>
 
                 <BackgroundGuardCard
+                  systemEnabled={systemEnabled}
                   isWakeLockActive={wakeLock.isActive}
                   isKeepAliveActive={isKeepAliveActive}
                   notificationPermission={notificationPermission}
+                  onToggleSystem={() => void handleToggleSystem()}
                   onToggleWakeLock={() => void handleToggleWakeLock()}
                   onToggleKeepAlive={() => void handleToggleKeepAlive()}
                   onRequestNotifications={() => void handleRequestNotifications()}

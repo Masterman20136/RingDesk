@@ -1,10 +1,12 @@
-import { Bell, Download, Monitor, ShieldCheck } from 'lucide-react';
+import { Bell, Download, Monitor, Power, ShieldCheck } from 'lucide-react';
 import { downloadDesktopLauncher, getDefaultPublicUrl } from '../lib/appUrl';
 
 interface BackgroundGuardCardProps {
+  systemEnabled: boolean;
   isWakeLockActive: boolean;
   isKeepAliveActive: boolean;
   notificationPermission: NotificationPermission | 'unsupported';
+  onToggleSystem: () => void;
   onToggleWakeLock: () => void;
   onToggleKeepAlive: () => void;
   onRequestNotifications: () => void;
@@ -12,9 +14,11 @@ interface BackgroundGuardCardProps {
 }
 
 export function BackgroundGuardCard({
+  systemEnabled,
   isWakeLockActive,
   isKeepAliveActive,
   notificationPermission,
+  onToggleSystem,
   onToggleWakeLock,
   onToggleKeepAlive,
   onRequestNotifications,
@@ -22,23 +26,10 @@ export function BackgroundGuardCard({
 }: BackgroundGuardCardProps) {
   const publicUrl = getDefaultPublicUrl();
 
-  const handleDownloadWindowsLauncher = () => {
-    const file = downloadDesktopLauncher('windows', publicUrl);
-    onCopyToast(`${file} downloaded`);
-  };
-
-  const handleDownloadAwakeLauncher = () => {
-    const file = downloadDesktopLauncher('windows-awake', publicUrl);
-    onCopyToast(`${file} downloaded`);
-  };
-
-  const handleDownloadMacLauncher = () => {
-    const file = downloadDesktopLauncher('mac', publicUrl);
-    onCopyToast(`${file} downloaded`);
-  };
-
-  const handleDownloadLinuxDesktop = () => {
-    const file = downloadDesktopLauncher('linux', publicUrl);
+  const handleDownload = (
+    os: 'windows' | 'windows-awake' | 'windows-tray' | 'windows-stop' | 'mac' | 'linux'
+  ) => {
+    const file = downloadDesktopLauncher(os, publicUrl);
     onCopyToast(`${file} downloaded`);
   };
 
@@ -47,22 +38,60 @@ export function BackgroundGuardCard({
       <div className="flex items-start justify-between gap-4">
         <div>
           <h3 className="font-display text-base font-semibold text-white">
-            Background & Sleep Protection
+            Background Service & Sleep
           </h3>
           <p className="mt-1 text-xs text-[#94A3B8] leading-relaxed">
-            Keep RingDesk listening when minimized, prevent idle sleep while plugged in, and auto-launch on login.
+            Keep RingDesk running in Windows Task Manager & System Tray even when you close the window, with one-click ON/OFF control.
           </p>
         </div>
-        <ShieldCheck className="w-4 h-4 text-[#10B981] shrink-0 mt-0.5" />
+        <ShieldCheck
+          className={`w-4 h-4 shrink-0 mt-0.5 ${
+            systemEnabled ? 'text-[#10B981]' : 'text-[#64748B]'
+          }`}
+        />
       </div>
 
-      {/* Live protection toggles */}
+      {/* Prominent Master ON/OFF switch */}
+      <button
+        type="button"
+        onClick={onToggleSystem}
+        className={`w-full min-h-[48px] rounded-xl px-4 py-3 flex items-center justify-between gap-3 border transition-colors cursor-pointer ${
+          systemEnabled
+            ? 'bg-[#10B981]/12 border-[#10B981]/50 text-white hover:bg-[#10B981]/20'
+            : 'bg-[#171C24] border-[#2A3342] text-[#CBD5E1] hover:border-[#FF5A1F]/50'
+        }`}
+      >
+        <div className="flex items-center gap-2.5">
+          <Power
+            className={`w-4 h-4 ${systemEnabled ? 'text-[#10B981]' : 'text-[#94A3B8]'}`}
+          />
+          <div className="text-left">
+            <div className="text-sm font-semibold">
+              {systemEnabled ? 'RingDesk Receiver: ON' : 'RingDesk Receiver: OFF'}
+            </div>
+            <div className="text-[11px] text-[#94A3B8]">
+              {systemEnabled
+                ? 'Listening for Android rings. Tap to pause.'
+                : 'Paused. Tap to turn on & arm speakers.'}
+            </div>
+          </div>
+        </div>
+        <span
+          className={`text-xs font-mono font-semibold ${
+            systemEnabled ? 'text-[#6EE7B7]' : 'text-[#94A3B8]'
+          }`}
+        >
+          {systemEnabled ? 'ON' : 'OFF'}
+        </span>
+      </button>
+
+      {/* Live browser guard toggles */}
       <div className="divide-y divide-[#1D2430]">
         <div className="py-3 flex items-center justify-between gap-4">
           <div className="min-w-0">
             <div className="text-sm font-medium text-[#F1F5F9]">Prevent Idle Sleep</div>
             <div className="text-xs text-[#94A3B8]">
-              Uses Screen Wake Lock so your laptop stays awake while armed.
+              Stops auto-sleep while left idle (does not block manual Sleep).
             </div>
           </div>
           <button
@@ -74,7 +103,7 @@ export function BackgroundGuardCard({
                 : 'bg-[#171C24] border-[#2A3342] text-[#CBD5E1] hover:text-white'
             }`}
           >
-            {isWakeLockActive ? 'Active' : 'Enable'}
+            {isWakeLockActive ? 'ON' : 'OFF'}
           </button>
         </div>
 
@@ -94,7 +123,7 @@ export function BackgroundGuardCard({
                 : 'bg-[#171C24] border-[#2A3342] text-[#CBD5E1] hover:text-white'
             }`}
           >
-            {isKeepAliveActive ? 'Active' : 'Enable'}
+            {isKeepAliveActive ? 'ON' : 'OFF'}
           </button>
         </div>
 
@@ -102,7 +131,7 @@ export function BackgroundGuardCard({
           <div className="min-w-0">
             <div className="text-sm font-medium text-[#F1F5F9]">System Ring Alerts</div>
             <div className="text-xs text-[#94A3B8]">
-              Pop up a persistent OS alert if RingDesk is minimized behind other apps.
+              Pop up an OS alert when ringing behind other apps.
             </div>
           </div>
           <button
@@ -122,74 +151,77 @@ export function BackgroundGuardCard({
           >
             <Bell className="w-3 h-3" />
             {notificationPermission === 'granted'
-              ? 'Enabled'
+              ? 'ON'
               : notificationPermission === 'denied'
                 ? 'Blocked'
                 : notificationPermission === 'unsupported'
-                  ? 'Unavailable'
+                  ? 'N/A'
                   : 'Allow'}
           </button>
         </div>
       </div>
 
-      {/* Auto-start desktop background launcher downloads */}
+      {/* Windows Task Manager / System Tray Service downloads */}
       <div className="pt-2 space-y-2.5">
-        <div className="flex items-center gap-1.5 text-xs text-[#94A3B8]">
-          <Monitor className="w-3.5 h-3.5" />
-          <span>Auto-launch at login (keeps RingDesk running in background)</span>
+        <div className="flex items-center gap-1.5 text-xs text-[#CBD5E1] font-medium">
+          <Monitor className="w-3.5 h-3.5 text-[#FF5A1F]" />
+          <span>Run in Background (Task Manager & System Tray)</span>
         </div>
         <div className="flex flex-wrap gap-2">
           <button
             type="button"
-            onClick={handleDownloadWindowsLauncher}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-[#2A3342] bg-[#171C24] px-3 py-2 text-xs font-semibold text-[#E2E8F0] hover:border-[#FF5A1F]/60 transition-colors cursor-pointer"
-          >
-            <Download className="w-3.5 h-3.5 text-[#FF5A1F]" />
-            Windows (.bat)
-          </button>
-          <button
-            type="button"
-            onClick={handleDownloadAwakeLauncher}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-[#10B981]/50 bg-[#10B981]/10 px-3 py-2 text-xs font-semibold text-[#6EE7B7] hover:bg-[#10B981]/20 transition-colors cursor-pointer"
+            onClick={() => handleDownload('windows-tray')}
+            className="inline-flex items-center gap-1.5 rounded-lg bg-[#FF5A1F] px-3.5 py-2 text-xs font-semibold text-white hover:bg-[#E04D18] transition-colors cursor-pointer"
           >
             <Download className="w-3.5 h-3.5" />
-            Windows Always-Awake (.bat)
+            Windows Tray Service (.bat)
           </button>
           <button
             type="button"
-            onClick={handleDownloadMacLauncher}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-[#2A3342] bg-[#171C24] px-3 py-2 text-xs font-semibold text-[#E2E8F0] hover:border-[#FF5A1F]/60 transition-colors cursor-pointer"
+            onClick={() => handleDownload('windows-stop')}
+            className="inline-flex items-center gap-1.5 rounded-lg border border-[#EF4444]/40 bg-[#EF4444]/10 px-3 py-2 text-xs font-semibold text-[#FCA5A5] hover:bg-[#EF4444]/20 transition-colors cursor-pointer"
           >
-            <Download className="w-3.5 h-3.5 text-[#FF5A1F]" />
-            macOS (.command)
+            <Power className="w-3.5 h-3.5" />
+            Turn OFF (.bat)
           </button>
           <button
             type="button"
-            onClick={handleDownloadLinuxDesktop}
+            onClick={() => handleDownload('mac')}
             className="inline-flex items-center gap-1.5 rounded-lg border border-[#2A3342] bg-[#171C24] px-3 py-2 text-xs font-semibold text-[#E2E8F0] hover:border-[#FF5A1F]/60 transition-colors cursor-pointer"
           >
-            <Download className="w-3.5 h-3.5 text-[#FF5A1F]" />
-            Linux (.desktop)
+            <Download className="w-3.5 h-3.5" />
+            macOS
+          </button>
+          <button
+            type="button"
+            onClick={() => handleDownload('linux')}
+            className="inline-flex items-center gap-1.5 rounded-lg border border-[#2A3342] bg-[#171C24] px-3 py-2 text-xs font-semibold text-[#E2E8F0] hover:border-[#FF5A1F]/60 transition-colors cursor-pointer"
+          >
+            <Download className="w-3.5 h-3.5" />
+            Linux
           </button>
         </div>
+        <p className="text-[11px] text-[#94A3B8] leading-relaxed">
+          <strong className="text-[#CBD5E1]">Windows Tray Service</strong> keeps RingDesk alive in Task Manager (and unlocks loud audio automatically)—even if you close the window. Right-click the shield icon near your clock to toggle <strong className="text-[#CBD5E1]">Stay Awake</strong>, <strong className="text-[#CBD5E1]">Auto-Start</strong>, or <strong className="text-[#CBD5E1]">Quit</strong>.
+        </p>
       </div>
 
-      {/* Honest OS power state compatibility table */}
+      {/* Honest OS hardware limits */}
       <div className="pt-4 border-t border-[#1D2430] space-y-2 text-xs">
         <div className="flex items-center justify-between gap-4">
-          <span className="text-[#CBD5E1]">Minimized / Background tab</span>
+          <span className="text-[#CBD5E1]">Window closed (Tray ON)</span>
           <span className="text-[#10B981] font-medium whitespace-nowrap">Works automatically</span>
         </div>
         <div className="flex items-center justify-between gap-4">
-          <span className="text-[#CBD5E1]">Idle laptop (lid open)</span>
-          <span className="text-[#10B981] font-medium whitespace-nowrap">Works with Stay Awake</span>
+          <span className="text-[#CBD5E1]">Screen off / Idle laptop</span>
+          <span className="text-[#10B981] font-medium whitespace-nowrap">Works with Tray ON</span>
         </div>
         <div className="flex items-center justify-between gap-4">
-          <span className="text-[#CBD5E1]">Deep sleep / Lid closed / Off</span>
-          <span className="text-[#F59E0B] font-medium whitespace-nowrap">OS hardware limit</span>
+          <span className="text-[#CBD5E1]">Manual Sleep / Lid closed</span>
+          <span className="text-[#F59E0B] font-medium whitespace-nowrap">Windows hardware limit</span>
         </div>
-        <p className="pt-1.5 text-[11px] text-[#64748B] leading-relaxed">
-          Browsers cannot wake a computer from full OS sleep or shutdown because hardware suspends Wi-Fi and speakers. For round-the-clock reachability, keep your laptop plugged in with Sleep set to Never and Stay Awake enabled.
+        <p className="pt-1 text-[11px] text-[#64748B] leading-relaxed">
+          Clicking <strong>Sleep</strong> or closing your lid cuts power to Wi-Fi and speakers—no app can ring while suspended. To leave the lid shut safely while plugged in, set <em>Control Panel → Power Options → Choose what closing the lid does → Plugged in: Do nothing</em>.
         </p>
       </div>
     </div>
