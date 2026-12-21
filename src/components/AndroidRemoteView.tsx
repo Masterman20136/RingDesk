@@ -43,6 +43,7 @@ export function AndroidRemoteView({
   const { isInstallable, isInstalled, isIOS, install } = usePWAInstall();
   const [showManualSteps, setShowManualSteps] = useState(highlightInstall);
   const [installDismissed, setInstallDismissed] = useState<boolean>(() => {
+    if (highlightInstall) return false;
     if (typeof window === 'undefined') return false;
     return window.localStorage.getItem('ringdesk_install_banner_dismissed') === '1';
   });

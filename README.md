@@ -2,14 +2,19 @@
 
 Ring your Windows laptop loudly from your Android phone with one tap. Your phone always stays silent.
 
-**Live App:** https://masterman20136.github.io/RingDesk/
+### Quick Downloads
+- **Android App (tap in Chrome to install):** **[Install RingDesk for Android](https://masterman20136.github.io/RingDesk/?mode=remote&install=1)**  
+  *(RingDesk is an installable web app/PWA, not an `.apk`—opening this link in Chrome shows the **Install RingDesk** prompt directly.)*
+- **Windows Laptop (Background / Task Manager):** **[Download RingDesk-Background-Tray.bat](https://masterman20136.github.io/RingDesk/RingDesk-Background-Tray.bat)**
+- **Windows Turn OFF:** **[Download Turn-OFF-RingDesk.bat](https://masterman20136.github.io/RingDesk/Turn-OFF-RingDesk.bat)**
+- **Live Web App:** https://masterman20136.github.io/RingDesk/
 
 ---
 
 ## How to Install on Android
 
-1. Open **https://masterman20136.github.io/RingDesk/** in **Google Chrome** on your Android phone.
-   - If the link opens inside WhatsApp or another app, tap **⋮ → Open in Chrome**.
+1. Tap **[Install RingDesk for Android](https://masterman20136.github.io/RingDesk/?mode=remote&install=1)** on your phone.
+   - If it opens inside the GitHub app or WhatsApp, tap **⋮ → Open in Chrome**.
 2. Tap **Install RingDesk** at the top (or tap Chrome's **⋮** menu → **Install app** / **Add to Home screen**).
 3. Sign in once with the **same Google account** used on the laptop.
 4. Open **RingDesk** from your home screen and tap **Ring Laptop** anytime.
