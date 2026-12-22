@@ -1,52 +1,13 @@
 {
   "name": "ringdesk-desktop",
   "version": "1.0.0",
-  "description": "RingDesk Windows Desktop App — runs silently in the System Tray like WhatsApp and Edge so your Android phone can ring your laptop loudly anytime.",
-  "main": "main.cjs",
   "private": true,
+  "description": "Tiny (~5 MB) Tauri v2 Windows desktop app for RingDesk — runs silently in the System Tray like WhatsApp and Edge with no taskbar icon.",
   "scripts": {
-    "start": "electron .",
-    "dist:win": "electron-builder --win --x64 --publish never"
+    "tauri": "tauri",
+    "build:win": "tauri build --target x86_64-pc-windows-msvc"
   },
   "devDependencies": {
-    "electron": "^33.2.1",
-    "electron-builder": "^25.1.8"
-  },
-  "build": {
-    "appId": "io.github.masterman20136.ringdesk",
-    "productName": "RingDesk",
-    "files": [
-      "main.cjs",
-      "icon.png",
-      "package.json"
-    ],
-    "win": {
-      "icon": "icon.png",
-      "target": [
-        {
-          "target": "nsis",
-          "arch": ["x64"]
-        },
-        {
-          "target": "portable",
-          "arch": ["x64"]
-        }
-      ]
-    },
-    "nsis": {
-      "oneClick": false,
-      "perMachine": false,
-      "allowToChangeInstallationDirectory": true,
-      "createDesktopShortcut": true,
-      "createStartMenuShortcut": true,
-      "shortcutName": "RingDesk",
-      "artifactName": "RingDesk-Setup.exe"
-    },
-    "portable": {
-      "artifactName": "RingDesk-Portable.exe"
-    },
-    "directories": {
-      "output": "dist"
-    }
+    "@tauri-apps/cli": "^2.5.0"
   }
 }

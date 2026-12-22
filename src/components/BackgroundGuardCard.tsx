@@ -193,7 +193,7 @@ export function BackgroundGuardCard({
           </button>
         </div>
         <p className="text-[11px] text-[#94A3B8] leading-relaxed">
-          Works like <strong className="text-[#CBD5E1]">WhatsApp</strong> and <strong className="text-[#CBD5E1]">Edge</strong>: closing the window hides RingDesk straight into the <strong className="text-[#CBD5E1]">System Tray</strong> near your clock with <strong className="text-[#CBD5E1]">no taskbar icon</strong>.
+          Tiny <strong className="text-[#CBD5E1]">~5 MB</strong> Windows app (uses built-in WebView2, not Electron) that works like <strong className="text-[#CBD5E1]">WhatsApp</strong> and <strong className="text-[#CBD5E1]">Edge</strong>: closing the window hides RingDesk straight into the <strong className="text-[#CBD5E1]">System Tray</strong> near your clock with <strong className="text-[#CBD5E1]">no taskbar icon</strong>.
         </p>
         <ol className="space-y-1 text-[11px] text-[#CBD5E1] leading-relaxed list-decimal list-inside rounded-xl border border-[#1E2530] bg-[#0D1015] p-3">
           <li>

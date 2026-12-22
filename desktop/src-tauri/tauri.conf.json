@@ -1,0 +1,45 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "RingDesk",
+  "version": "1.0.0",
+  "identifier": "io.github.masterman20136.ringdesk",
+  "build": {
+    "frontendDist": "dist-placeholder"
+  },
+  "app": {
+    "windows": [
+      {
+        "label": "main",
+        "title": "RingDesk",
+        "url": "https://masterman20136.github.io/RingDesk/?mode=station",
+        "width": 1180,
+        "height": 820,
+        "minWidth": 420,
+        "minHeight": 600,
+        "visible": false,
+        "resizable": true,
+        "additionalBrowserArgs": "--autoplay-policy=no-user-gesture-required --disable-background-timer-throttling --disable-renderer-backgrounding --disable-backgrounding-occluded-windows"
+      }
+    ],
+    "security": {
+      "csp": null
+    }
+  },
+  "bundle": {
+    "active": true,
+    "targets": ["nsis"],
+    "icon": [
+      "icons/icon.ico",
+      "icons/icon.png"
+    ],
+    "windows": {
+      "webviewInstallMode": {
+        "type": "downloadBootstrapper"
+      },
+      "nsis": {
+        "installMode": "currentUser",
+        "displayLanguageSelector": false
+      }
+    }
+  }
+}

@@ -23,31 +23,51 @@ jobs:
         with:
           node-version: 22
 
-      - name: Install desktop app dependencies
+      - name: Set up Rust stable
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: x86_64-pc-windows-msvc
+
+      - name: Cache Rust build
+        uses: swatinem/rust-cache@v2
+        with:
+          workspaces: desktop/src-tauri -> target
+
+      - name: Install Tauri CLI
         working-directory: desktop
         run: npm install --no-audit --no-fund
 
-      - name: Build Windows Installer & Portable EXE
+      - name: Build tiny (~5 MB) Tauri Windows App
         working-directory: desktop
-        run: npm run dist:win
+        run: npm run build:win
+
+      - name: Copy cleanly named EXE outputs
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path desktop/release-assets | Out-Null
+          $setup = Get-ChildItem "desktop/src-tauri/target/x86_64-pc-windows-msvc/release/bundle/nsis/*-setup.exe" | Select-Object -First 1
+          if ($setup) { Copy-Item $setup.FullName "desktop/release-assets/RingDesk-Setup.exe" -Force }
+          $portable = "desktop/src-tauri/target/x86_64-pc-windows-msvc/release/ringdesk.exe"
+          if (Test-Path $portable) { Copy-Item $portable "desktop/release-assets/RingDesk-Portable.exe" -Force }
+          Get-ChildItem desktop/release-assets | Format-Table Name, Length
 
       - name: Upload EXE artifacts
         uses: actions/upload-artifact@v4
         with:
           name: RingDesk-Windows-App
           path: |
-            desktop/dist/RingDesk-Setup.exe
-            desktop/dist/RingDesk-Portable.exe
+            desktop/release-assets/RingDesk-Setup.exe
+            desktop/release-assets/RingDesk-Portable.exe
 
       - name: Publish latest GitHub Release
         uses: softprops/action-gh-release@v2
         with:
           tag_name: latest
           make_latest: "true"
-          name: RingDesk Windows Desktop App (Latest)
+          name: RingDesk Windows Desktop App (Latest — ~5 MB Tauri)
           body: |
-            ### Download & Install RingDesk for Windows (Runs Like WhatsApp / Edge)
-            1. Under **Assets** below, download **`RingDesk-Setup.exe`** *(Recommended)* or **`RingDesk-Portable.exe`**.
+            ### Download & Install RingDesk for Windows (~5 MB — Runs Like WhatsApp / Edge)
+            1. Under **Assets** below, download **`RingDesk-Setup.exe`** *(Recommended — tiny ~5 MB installer)* or **`RingDesk-Portable.exe`**.
             2. Open the downloaded `.exe` file.
             3. If Windows shows **"Windows protected your PC"**, click **More info → Run anyway** *(do NOT click "Don't run")*.
             4. Finish installing, open **RingDesk**, and sign in once with your **Google account**.
@@ -56,7 +76,7 @@ jobs:
             ### Android Phone
             Open **https://masterman20136.github.io/RingDesk/?mode=remote&install=1** in **Google Chrome** → tap **Install RingDesk** → sign in with the same Google account.
           files: |
-            desktop/dist/RingDesk-Setup.exe
-            desktop/dist/RingDesk-Portable.exe
+            desktop/release-assets/RingDesk-Setup.exe
+            desktop/release-assets/RingDesk-Portable.exe
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

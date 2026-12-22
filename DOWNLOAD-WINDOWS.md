@@ -1,8 +1,8 @@
-# Download RingDesk for Windows
+# Download RingDesk for Windows (~5 MB)
 
 **[Tap here to Download RingDesk-Setup.exe & Portable](https://github.com/Masterman20136/RingDesk/releases/latest)**
 
-Works just like **WhatsApp** and **Edge**: closing the window (**`×`**) hides RingDesk in the **System Tray** near your clock with **no taskbar icon**, while staying ready to ring loudly anytime.
+Built with **Tauri** (tiny **~5 MB** instead of ~150 MB) and works just like **WhatsApp** and **Edge**: closing the window (**`×`**) hides RingDesk in the **System Tray** near your clock with **no taskbar icon**, while staying ready to ring loudly anytime.
 
 ### Every Step to Install
 1. Click the link above and scroll to **Assets**.

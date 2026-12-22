@@ -14,13 +14,13 @@ Ring your Windows laptop loudly from your Android phone with one tap. Your phone
 
 ---
 
-## 1. Windows Desktop App (Runs Like WhatsApp / Edge)
+## 1. Windows Desktop App (~5 MB Tauri — Runs Like WhatsApp / Edge)
 
-When you close the RingDesk window (**`×`**), it **hides completely from the taskbar** and keeps running silently in the **System Tray** (near your clock) and **Task Manager**—just like WhatsApp Desktop and Microsoft Edge.
+Built with **Tauri** (uses Windows' built-in WebView2 instead of bundling Chrome, so it's only **~5 MB** instead of ~150 MB). When you close the RingDesk window (**`×`**), it **hides completely from the taskbar** and keeps running silently in the **System Tray** (near your clock) and **Task Manager**—just like WhatsApp Desktop and Microsoft Edge.
 
 1. Open **[Releases → Latest](https://github.com/Masterman20136/RingDesk/releases/latest)** (on the right sidebar of this GitHub repo).
 2. Under **Assets**, download:
-   - **`RingDesk-Setup.exe`** *(Recommended)* — full installer with Desktop & Start Menu shortcuts.
+   - **`RingDesk-Setup.exe`** *(Recommended — ~5 MB)* — full installer with Desktop & Start Menu shortcuts.
    - Or **`RingDesk-Portable.exe`** — run directly without installing.
 3. Open the downloaded `.exe`.
    - If Windows shows **"Windows protected your PC"**, click **More info → Run anyway** *(do NOT click **Don't run**)*.
