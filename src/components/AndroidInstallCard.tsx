@@ -18,19 +18,16 @@ export function AndroidInstallCard({
   const [copied, setCopied] = useState(false);
 
   const baseUrl = getDefaultPublicUrl();
-  const params = new URLSearchParams({ mode: 'remote', install: '1' });
-  if (deviceId) {
-    params.set('device', deviceId);
-  }
-  const remoteUrl = `${baseUrl}/?${params.toString()}`;
+  const remoteUrl = `${baseUrl}/?mode=remote&install=1`;
   const showWarning = isDevPreviewOrigin() && !remoteUrl.includes('github.io');
   const isRepoUrl = isGithubRepoUrl(baseUrl);
 
   const whatsappText = encodeURIComponent(
-    `Install RingDesk on Android to ring ${deviceName}:\n\n` +
-      `1. Open this link in Google Chrome:\n${remoteUrl}\n\n` +
-      `2. Tap "Install RingDesk" (or Chrome menu ⋮ → Install app / Add to Home screen).\n\n` +
-      `3. Sign in with the same Google account used on the laptop.`
+    `Try RingDesk — ring your Windows laptop loudly from your Android phone (your phone stays silent):\n\n` +
+      `1. Android: Open in Google Chrome:\n${remoteUrl}\n` +
+      `   Tap "Install RingDesk" (or ⋮ → Install app / Add to Home screen).\n\n` +
+      `2. Windows Laptop: Download the desktop app (hides in System Tray like WhatsApp):\nhttps://github.com/Masterman20136/RingDesk/releases/latest\n\n` +
+      `3. Sign in with the same Google account on both—private to your account only.`
   );
   const whatsappUrl = `https://wa.me/?text=${whatsappText}`;
 

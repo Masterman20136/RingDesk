@@ -247,6 +247,18 @@ function createWindow(startHidden) {
     mainWindow = null;
   });
 
+  // Auto-retry if the laptop starts before Wi-Fi finishes reconnecting
+  let retryTimer = null;
+  mainWindow.webContents.on('did-fail-load', (_event, errorCode, _desc, _url, isMainFrame) => {
+    if (!isMainFrame || errorCode === -3 || isQuitting) return;
+    if (retryTimer) clearTimeout(retryTimer);
+    retryTimer = setTimeout(() => {
+      if (mainWindow && !isQuitting) {
+        mainWindow.loadURL(APP_URL);
+      }
+    }, 5000);
+  });
+
   mainWindow.loadURL(APP_URL);
 }
 

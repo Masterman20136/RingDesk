@@ -224,10 +224,10 @@ export function AndroidRemoteView({
             </div>
           )}
 
-          {!isSignedIn && (
+          {!isSignedIn ? (
             <div className="border border-[#222934] bg-[#11151B] rounded-xl p-4 text-center space-y-3">
               <p className="text-xs text-[#CBD5E1] leading-relaxed">
-                Sign in with the same <strong className="text-white">Gmail account</strong> used on your laptop. Tapping <strong className="text-white">Ring Laptop</strong> will sound the alarm on your laptop only—never on this phone.
+                Sign in with the same <strong className="text-white">Gmail account</strong> used on your laptop. Tapping <strong className="text-white">Ring Laptop</strong> will sound the alarm on your laptop only—never on this phone. Your account is strictly private.
               </p>
               <button
                 type="button"
@@ -237,6 +237,24 @@ export function AndroidRemoteView({
                 Sign in with Gmail
               </button>
             </div>
+          ) : (
+            !selectedDevice && (
+              <div className="border border-[#222934] bg-[#11151B] rounded-xl p-4 text-center space-y-2.5">
+                <p className="text-xs font-semibold text-white">Almost ready — add your laptop</p>
+                <p className="text-xs text-[#94A3B8] leading-relaxed">
+                  Open <strong className="text-[#CBD5E1]">RingDesk</strong> on your Windows laptop and sign in with this same Google account. It pairs automatically.
+                </p>
+                <a
+                  href="https://github.com/Masterman20136/RingDesk/releases/latest"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center justify-center gap-1.5 w-full min-h-[40px] rounded-lg border border-[#2A3342] bg-[#171C24] text-xs font-semibold text-white hover:border-[#FF5A1F]/60 transition-colors"
+                >
+                  <Download className="w-3.5 h-3.5 text-[#FF5A1F]" />
+                  Windows Desktop App (.exe)
+                </a>
+              </div>
+            )
           )}
         </div>
 
