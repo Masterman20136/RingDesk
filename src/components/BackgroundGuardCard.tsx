@@ -26,9 +26,7 @@ export function BackgroundGuardCard({
 }: BackgroundGuardCardProps) {
   const publicUrl = getDefaultPublicUrl();
 
-  const handleDownload = (
-    os: 'windows' | 'windows-awake' | 'windows-tray' | 'windows-stop' | 'mac' | 'linux'
-  ) => {
+  const handleDownload = (os: 'mac' | 'linux') => {
     const file = downloadDesktopLauncher(os, publicUrl);
     onCopyToast(`${file} downloaded`);
   };
@@ -177,14 +175,6 @@ export function BackgroundGuardCard({
             <Download className="w-3.5 h-3.5" />
             Download Desktop App (.exe)
           </a>
-          <button
-            type="button"
-            onClick={() => handleDownload('windows-stop')}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-[#EF4444]/40 bg-[#EF4444]/10 px-3 py-2 text-xs font-semibold text-[#FCA5A5] hover:bg-[#EF4444]/20 transition-colors cursor-pointer"
-          >
-            <Power className="w-3.5 h-3.5" />
-            Remove Old Tray (.bat)
-          </button>
           <button
             type="button"
             onClick={() => handleDownload('mac')}

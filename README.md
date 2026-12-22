@@ -11,55 +11,44 @@ Ring your Windows laptop loudly from your Android phone with one tap. Your phone
 | **Windows Desktop App (`.exe`)** | **[Download RingDesk-Setup.exe / Portable](https://github.com/Masterman20136/RingDesk/releases/latest)** |
 | **Android Phone (Install in Chrome)** | **[Install RingDesk for Android](https://masterman20136.github.io/RingDesk/?mode=remote&install=1)** |
 | **Web App** | **https://masterman20136.github.io/RingDesk/** |
-| **Remove Old `.bat` Tray** | **[Download Turn-OFF-RingDesk.bat](https://masterman20136.github.io/RingDesk/Turn-OFF-RingDesk.bat)** |
 
 ---
 
-## 1. How to Download & Install the Windows Desktop App (Like WhatsApp / Edge)
+## 1. Windows Desktop App (Runs Like WhatsApp / Edge)
 
-When you close the RingDesk desktop app window (**`×`**), it **disappears completely from the taskbar** and keeps running silently in the **System Tray** (near your Windows clock) and **Task Manager**—just like WhatsApp Desktop and Microsoft Edge.
+When you close the RingDesk window (**`×`**), it **hides completely from the taskbar** and keeps running silently in the **System Tray** (near your clock) and **Task Manager**—just like WhatsApp Desktop and Microsoft Edge.
 
-1. Go to **[Releases → Latest](https://github.com/Masterman20136/RingDesk/releases/latest)**.
+1. Open **[Releases → Latest](https://github.com/Masterman20136/RingDesk/releases/latest)** (on the right sidebar of this GitHub repo).
 2. Under **Assets**, download:
-   - **`RingDesk-Setup.exe`** *(Recommended)* — full installer with Start Menu & Desktop shortcuts.
-   - Or **`RingDesk-Portable.exe`** — run without installing.
-3. Open the downloaded `.exe` file.
+   - **`RingDesk-Setup.exe`** *(Recommended)* — full installer with Desktop & Start Menu shortcuts.
+   - Or **`RingDesk-Portable.exe`** — run directly without installing.
+3. Open the downloaded `.exe`.
    - If Windows SmartScreen warns *"Unknown publisher"*, click **More info → Run anyway**.
 4. Sign in once with your **Google account**.
-5. Close the window (**`×`**) anytime — RingDesk hides completely into the **System Tray** (no taskbar icon) and stays ready to ring loudly!
+5. Close the window (**`×`**) anytime — RingDesk stays hidden in the **System Tray** with **no taskbar icon**.
 
-### Easy ON / OFF Controls (Windows System Tray)
-Right-click the **RingDesk icon** near your Windows clock (click the `^` arrow if hidden):
+### Right-Click Tray Icon Controls
+Click the **`^`** arrow near your Windows clock and right-click **RingDesk**:
 - **Open RingDesk** — bring the window back.
-- **Stay Awake (Idle): ON / OFF** — stops Windows from idle-sleeping while RingDesk is running.
-- **Start with Windows (Hidden): ON / OFF** — launches silently straight into the System Tray when you turn on your laptop.
-- **Quit RingDesk Completely** — turns RingDesk completely OFF and closes it from Task Manager.
+- **Stay Awake (Idle): ON / OFF** — stops Windows from idle-sleeping.
+- **Start with Windows (Hidden): ON / OFF** — starts silently in the System Tray on boot.
+- **Quit RingDesk Completely** — closes RingDesk completely from Task Manager.
 
 ---
 
-## 2. How to Install on Android Phone (No QR Code Needed)
+## 2. Install on Android Phone
 
 1. Tap **[Install RingDesk for Android](https://masterman20136.github.io/RingDesk/?mode=remote&install=1)** on your phone.
-   - If the link opens inside the GitHub app or WhatsApp, tap **⋮ → Open in Chrome**.
-2. Tap **Install RingDesk** at the top (or tap Chrome's **⋮** menu → **Install app** / **Add to Home screen**).
+   - If it opens inside the GitHub app or WhatsApp, tap **⋮ → Open in Chrome**.
+2. Tap **Install RingDesk** at the top (or Chrome's **⋮** menu → **Install app** / **Add to Home screen**).
 3. Sign in once with the **same Google account** used on the laptop.
 4. Open **RingDesk** from your home screen and tap **Ring Laptop** anytime.
 
-*(Note: RingDesk on Android is an installable web app/PWA, not an `.apk`. Opening the link in Chrome gives you the one-tap Install prompt.)*
+*(If you still see an older shortcut popping up on Windows startup from an earlier script: press **`Win + R`**, type `shell:startup`, delete **`RingDesk.lnk`**, and delete **`%LOCALAPPDATA%\RingDesk\tray.ps1`**.)*
 
 ---
 
-## 3. Used the Old `.bat` Tray Before? Stop It From Popping Up on Taskbar
-
-Deleting the `.bat` file alone does not stop the background script it copied to your PC. To remove it completely:
-
-1. Download and run **[Turn-OFF-RingDesk.bat](https://masterman20136.github.io/RingDesk/Turn-OFF-RingDesk.bat)**.
-   - This stops the old background browser & PowerShell process, deletes `%LOCALAPPDATA%\RingDesk\tray.ps1`, and removes the `RingDesk.lnk` auto-start shortcut.
-2. *(Optional manual check)* Press **`Win + R`**, type `shell:startup`, press Enter, and delete `RingDesk.lnk` if you still see it.
-
----
-
-## 4. How to Keep Wi-Fi Active When Closing the Lid (Windows)
+## 3. Keep Wi-Fi Active When Closing the Lid (Windows)
 
 ### Option 1: Keep Wi-Fi Active When Closing the Lid *(Recommended — Best for RingDesk, Downloads & Background Tasks)*
 

@@ -34,7 +34,7 @@ export function PWAInstallButton({
     setShowGuide(true);
   };
 
-  const handleLauncherDownload = (os: 'windows' | 'mac' | 'linux') => {
+  const handleLauncherDownload = (os: 'mac' | 'linux') => {
     const file = downloadDesktopLauncher(os, publicUrl);
     onToast?.(`Downloaded ${file}`);
   };
@@ -120,14 +120,15 @@ export function PWAInstallButton({
                   Or download a standalone window launcher (opens RingDesk as a desktop app without browser bars):
                 </div>
                 <div className="flex flex-wrap gap-2">
-                  <button
-                    type="button"
-                    onClick={() => handleLauncherDownload('windows')}
-                    className="inline-flex items-center gap-1.5 rounded-lg border border-[#2A3342] bg-[#171C24] px-3 py-2 text-xs font-semibold text-white hover:border-[#FF5A1F]/60 transition-colors cursor-pointer"
+                  <a
+                    href="https://github.com/Masterman20136/RingDesk/releases/latest"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1.5 rounded-lg bg-[#FF5A1F] px-3 py-2 text-xs font-semibold text-white hover:bg-[#E04D18] transition-colors"
                   >
-                    <Download className="w-3.5 h-3.5 text-[#FF5A1F]" />
-                    Windows App (.bat)
-                  </button>
+                    <Download className="w-3.5 h-3.5" />
+                    Windows App (.exe)
+                  </a>
                   <button
                     type="button"
                     onClick={() => handleLauncherDownload('mac')}
@@ -171,7 +172,7 @@ export function PWAInstallButton({
                   </ol>
                   <div className="pt-2 border-t border-[#1D2430] space-y-2">
                     <div className="text-[11px] text-[#94A3B8]">
-                      <code className="text-[#CBD5E1]">.bat</code> files only run on Windows—send this Android link/launcher to WhatsApp instead:
+                      Need to share the Android link on WhatsApp? Download this quick launcher:
                     </div>
                     <button
                       type="button"
