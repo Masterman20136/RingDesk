@@ -4,12 +4,13 @@ use std::sync::atomic::{AtomicBool, Ordering};
 use tauri::{
     menu::{CheckMenuItem, Menu, MenuItem, PredefinedMenuItem},
     tray::{MouseButton, MouseButtonState, TrayIconBuilder, TrayIconEvent},
-    Manager, WindowEvent,
+    Manager, RunEvent, WindowEvent,
 };
 use tauri_plugin_autostart::{MacosLauncher, ManagerExt};
 
 struct AppState {
     stay_awake: AtomicBool,
+    is_quitting: AtomicBool,
 }
 
 #[cfg(target_os = "windows")]
@@ -41,16 +42,24 @@ mod win_power {
 
 fn show_main_window<R: tauri::Runtime>(app: &tauri::AppHandle<R>) {
     if let Some(win) = app.get_webview_window("main") {
+        let _ = win.set_skip_taskbar(false);
         let _ = win.unminimize();
         let _ = win.show();
         let _ = win.set_focus();
     }
 }
 
+fn hide_main_window<R: tauri::Runtime>(app: &tauri::AppHandle<R>) {
+    if let Some(win) = app.get_webview_window("main") {
+        let _ = win.hide();
+        let _ = win.set_skip_taskbar(true);
+    }
+}
+
 fn main() {
     let start_hidden = std::env::args().any(|arg| arg == "--hidden");
 
-    tauri::Builder::default()
+    let app = tauri::Builder::default()
         .plugin(tauri_plugin_single_instance::init(|app, _args, _cwd| {
             show_main_window(app);
         }))
@@ -60,6 +69,7 @@ fn main() {
         ))
         .manage(AppState {
             stay_awake: AtomicBool::new(true),
+            is_quitting: AtomicBool::new(false),
         })
         .setup(move |app| {
             win_power::set_stay_awake(true);
@@ -151,6 +161,8 @@ fn main() {
                         }
                     }
                     "quit" => {
+                        let state = app.state::<AppState>();
+                        state.is_quitting.store(true, Ordering::SeqCst);
                         win_power::set_stay_awake(false);
                         app.exit(0);
                     }
@@ -166,7 +178,7 @@ fn main() {
                         let app = tray.app_handle();
                         if let Some(win) = app.get_webview_window("main") {
                             if win.is_visible().unwrap_or(false) {
-                                let _ = win.hide();
+                                hide_main_window(app);
                             } else {
                                 show_main_window(app);
                             }
@@ -178,9 +190,13 @@ fn main() {
                 tray_builder = tray_builder.icon(icon);
             }
 
-            let _tray = tray_builder.build(app)?;
+            // Store TrayIcon in app state so it is never dropped while running in background
+            let tray = tray_builder.build(app)?;
+            app.manage(tray);
 
-            if !start_hidden {
+            if start_hidden {
+                hide_main_window(app.handle());
+            } else {
                 show_main_window(app.handle());
             }
 
@@ -189,10 +205,22 @@ fn main() {
         .on_window_event(|window, event| {
             // WhatsApp/Edge background behavior: closing hides to System Tray (no taskbar icon)
             if let WindowEvent::CloseRequested { api, .. } = event {
-                api.prevent_close();
-                let _ = window.hide();
+                let state = window.app_handle().state::<AppState>();
+                if !state.is_quitting.load(Ordering::SeqCst) {
+                    api.prevent_close();
+                    hide_main_window(window.app_handle());
+                }
             }
         })
-        .run(tauri::generate_context!())
-        .expect("error while running RingDesk");
+        .build(tauri::generate_context!())
+        .expect("error while building RingDesk");
+
+    app.run(|app_handle, event| {
+        if let RunEvent::ExitRequested { api, .. } = event {
+            let state = app_handle.state::<AppState>();
+            if !state.is_quitting.load(Ordering::SeqCst) {
+                api.prevent_exit();
+            }
+        }
+    });
 }
