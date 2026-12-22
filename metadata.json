@@ -1,6 +1,6 @@
 {
   "name": "RingDesk",
-  "description": "Ring your Windows laptop loudly from your Android phone with one tap.",
+  "description": "Ring your Windows laptop loudly from your Android phone with one tap. Free desktop tray app and mobile controller—your phone stays silent.",
   "requestFramePermissions": [],
   "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
 }

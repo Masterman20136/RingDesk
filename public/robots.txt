@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://masterman20136.github.io/RingDesk/sitemap.xml
