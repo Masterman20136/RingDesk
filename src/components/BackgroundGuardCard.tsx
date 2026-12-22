@@ -161,28 +161,29 @@ export function BackgroundGuardCard({
         </div>
       </div>
 
-      {/* Windows Task Manager / System Tray Service downloads */}
+      {/* Windows Desktop App (.exe) — WhatsApp/Edge style hidden tray */}
       <div className="pt-2 space-y-2.5">
         <div className="flex items-center gap-1.5 text-xs text-[#CBD5E1] font-medium">
           <Monitor className="w-3.5 h-3.5 text-[#FF5A1F]" />
-          <span>Run in Background (Task Manager & System Tray)</span>
+          <span>Windows Desktop App (Hidden Tray, No Taskbar Icon)</span>
         </div>
         <div className="flex flex-wrap gap-2">
-          <button
-            type="button"
-            onClick={() => handleDownload('windows-tray')}
-            className="inline-flex items-center gap-1.5 rounded-lg bg-[#FF5A1F] px-3.5 py-2 text-xs font-semibold text-white hover:bg-[#E04D18] transition-colors cursor-pointer"
+          <a
+            href="https://github.com/Masterman20136/RingDesk/releases/latest"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center gap-1.5 rounded-lg bg-[#FF5A1F] px-3.5 py-2 text-xs font-semibold text-white hover:bg-[#E04D18] transition-colors"
           >
             <Download className="w-3.5 h-3.5" />
-            Windows Tray Service (.bat)
-          </button>
+            Download Desktop App (.exe)
+          </a>
           <button
             type="button"
             onClick={() => handleDownload('windows-stop')}
             className="inline-flex items-center gap-1.5 rounded-lg border border-[#EF4444]/40 bg-[#EF4444]/10 px-3 py-2 text-xs font-semibold text-[#FCA5A5] hover:bg-[#EF4444]/20 transition-colors cursor-pointer"
           >
             <Power className="w-3.5 h-3.5" />
-            Turn OFF (.bat)
+            Remove Old Tray (.bat)
           </button>
           <button
             type="button"
@@ -202,7 +203,7 @@ export function BackgroundGuardCard({
           </button>
         </div>
         <p className="text-[11px] text-[#94A3B8] leading-relaxed">
-          <strong className="text-[#CBD5E1]">Windows Tray Service</strong> keeps RingDesk alive in Task Manager (and unlocks loud audio automatically)—even if you close the window. Right-click the shield icon near your clock to toggle <strong className="text-[#CBD5E1]">Stay Awake</strong>, <strong className="text-[#CBD5E1]">Auto-Start</strong>, or <strong className="text-[#CBD5E1]">Quit</strong>.
+          Works like <strong className="text-[#CBD5E1]">WhatsApp</strong> and <strong className="text-[#CBD5E1]">Edge</strong>: closing the window hides RingDesk straight into the <strong className="text-[#CBD5E1]">System Tray</strong> near your clock with <strong className="text-[#CBD5E1]">no taskbar icon</strong>. Right-click the tray icon to toggle <strong className="text-[#CBD5E1]">Stay Awake</strong>, <strong className="text-[#CBD5E1]">Start with Windows</strong>, or <strong className="text-[#CBD5E1]">Quit Completely</strong>.
         </p>
       </div>
 

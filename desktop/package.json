@@ -1,0 +1,52 @@
+{
+  "name": "ringdesk-desktop",
+  "version": "1.0.0",
+  "description": "RingDesk Windows Desktop App — runs silently in the System Tray like WhatsApp and Edge so your Android phone can ring your laptop loudly anytime.",
+  "main": "main.cjs",
+  "private": true,
+  "scripts": {
+    "start": "electron .",
+    "dist:win": "electron-builder --win --x64 --publish never"
+  },
+  "devDependencies": {
+    "electron": "^33.2.1",
+    "electron-builder": "^25.1.8"
+  },
+  "build": {
+    "appId": "io.github.masterman20136.ringdesk",
+    "productName": "RingDesk",
+    "files": [
+      "main.cjs",
+      "icon.png",
+      "package.json"
+    ],
+    "win": {
+      "icon": "icon.png",
+      "target": [
+        {
+          "target": "nsis",
+          "arch": ["x64"]
+        },
+        {
+          "target": "portable",
+          "arch": ["x64"]
+        }
+      ]
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "RingDesk",
+      "artifactName": "RingDesk-Setup.exe"
+    },
+    "portable": {
+      "artifactName": "RingDesk-Portable.exe"
+    },
+    "directories": {
+      "output": "dist"
+    }
+  }
+}
