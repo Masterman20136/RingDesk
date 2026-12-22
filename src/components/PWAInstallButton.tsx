@@ -104,14 +104,14 @@ export function PWAInstallButton({
               </div>
               <ol className="space-y-1.5 text-xs text-[#CBD5E1] leading-relaxed list-decimal list-inside">
                 <li>
-                  Open RingDesk in <strong className="text-white">Chrome</strong> or{' '}
-                  <strong className="text-white">Edge</strong> directly (not inside an embedded preview frame).
+                  Click <strong className="text-white">Windows App (.exe)</strong> below and download{' '}
+                  <strong className="text-white">RingDesk-Setup.exe</strong> under <em>Assets</em> (or install directly from Chrome/Edge address bar).
                 </li>
                 <li>
-                  Click the <strong className="text-white">Install icon</strong> on the right side of the address bar, or open menu → <em>Cast, save, and share</em> → <em>Install RingDesk</em>.
+                  Open the downloaded file. If Windows shows <strong className="text-white">&ldquo;Windows protected your PC&rdquo;</strong>, click <strong className="text-white">More info → Run anyway</strong> (do not click <em>Don&apos;t run</em>).
                 </li>
                 <li>
-                  RingDesk opens as a standalone desktop app window and shows up in your Start Menu / Applications.
+                  Sign in once with your <strong className="text-white">Google account</strong>. Closing the window (<strong className="text-white">×</strong>) hides RingDesk in the <strong className="text-white">System Tray</strong> with no taskbar icon—right-click the tray icon to toggle Stay Awake, Start with Windows, or Quit.
                 </li>
               </ol>
 

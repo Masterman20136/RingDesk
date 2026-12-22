@@ -5,23 +5,29 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Download RingDesk for Windows</title>
     <style>
-      body { margin: 0; min-height: 100vh; display: flex; align-items: center; justify-content: center; background: #090B0E; color: #F1F5F9; font-family: system-ui, -apple-system, sans-serif; padding: 24px; text-align: center; }
-      .card { max-width: 420px; width: 100%; border: 1px solid #222934; background: #11151B; border-radius: 20px; padding: 32px 24px; }
+      body { margin: 0; min-height: 100vh; display: flex; align-items: center; justify-content: center; background: #090B0E; color: #F1F5F9; font-family: system-ui, -apple-system, sans-serif; padding: 24px; }
+      .card { max-width: 460px; width: 100%; border: 1px solid #222934; background: #11151B; border-radius: 20px; padding: 32px 24px; text-align: center; }
       h1 { margin: 0 0 8px; font-size: 24px; }
-      p { margin: 0 0 24px; color: #94A3B8; font-size: 14px; line-height: 1.5; }
+      p { margin: 0 0 20px; color: #94A3B8; font-size: 14px; line-height: 1.5; }
       a { display: inline-block; width: 100%; box-sizing: border-box; background: #FF5A1F; color: #fff; text-decoration: none; font-weight: 600; font-size: 15px; padding: 14px 20px; border-radius: 12px; }
       a.secondary { margin-top: 10px; background: #171C24; border: 1px solid #2A3342; color: #E2E8F0; }
-      .note { margin-top: 16px; font-size: 12px; color: #64748B; }
+      ol { margin: 20px 0 0; padding: 14px 16px 14px 32px; text-align: left; background: #0D1015; border: 1px solid #1E2530; border-radius: 12px; color: #CBD5E1; font-size: 13px; line-height: 1.6; }
+      li + li { margin-top: 6px; }
+      strong { color: #FFFFFF; }
     </style>
   </head>
   <body>
     <div class="card">
       <h1>RingDesk for Windows</h1>
-      <p>Download the Windows desktop app installer (runs silently in the System Tray like WhatsApp &amp; Edge with no taskbar icon).</p>
+      <p>Runs silently in the System Tray like WhatsApp &amp; Edge with no taskbar icon.</p>
       <a href="https://github.com/Masterman20136/RingDesk/releases/latest">Download RingDesk-Setup.exe</a>
       <a class="secondary" href="https://masterman20136.github.io/RingDesk/?mode=station">Open Web App Instead</a>
-      <p class="note">If Windows SmartScreen shows &ldquo;Unknown publisher&rdquo;, click More info → Run anyway.</p>
+      <ol>
+        <li>Under <strong>Assets</strong>, click <strong>RingDesk-Setup.exe</strong> (or Portable).</li>
+        <li>Open the file. If Windows shows <strong>&ldquo;Windows protected your PC&rdquo;</strong>, click <strong>More info → Run anyway</strong> (do NOT click <em>Don&apos;t run</em>).</li>
+        <li>Install, open <strong>RingDesk</strong>, and sign in once with your Google account.</li>
+        <li>Close the window (<strong>×</strong>) anytime—it stays hidden in the System Tray near your clock. Right-click it for Stay Awake, Start with Windows, or Quit.</li>
+      </ol>
     </div>
-    <script>setTimeout(function () { window.location.href = 'https://github.com/Masterman20136/RingDesk/releases/latest'; }, 1200);</script>
   </body>
 </html>

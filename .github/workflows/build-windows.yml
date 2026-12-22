@@ -46,11 +46,15 @@ jobs:
           make_latest: "true"
           name: RingDesk Windows Desktop App (Latest)
           body: |
-            ### Download RingDesk for Windows
-            - **`RingDesk-Setup.exe`** — Installer (Start Menu + Desktop shortcut + hides cleanly in the System Tray like WhatsApp/Edge with zero taskbar icon).
-            - **`RingDesk-Portable.exe`** — Run directly without installing.
+            ### Download & Install RingDesk for Windows (Runs Like WhatsApp / Edge)
+            1. Under **Assets** below, download **`RingDesk-Setup.exe`** *(Recommended)* or **`RingDesk-Portable.exe`**.
+            2. Open the downloaded `.exe` file.
+            3. If Windows shows **"Windows protected your PC"**, click **More info → Run anyway** *(do NOT click "Don't run")*.
+            4. Finish installing, open **RingDesk**, and sign in once with your **Google account**.
+            5. Close the window (**`×`**) anytime — RingDesk hides completely into the **System Tray** near your clock with **no taskbar icon**. Right-click the tray icon for **Stay Awake**, **Start with Windows (Hidden)**, or **Quit Completely**.
 
-            > If Windows SmartScreen warns *"Unknown publisher"*, click **More info → Run anyway**.
+            ### Android Phone
+            Open **https://masterman20136.github.io/RingDesk/?mode=remote&install=1** in **Google Chrome** → tap **Install RingDesk** → sign in with the same Google account.
           files: |
             desktop/dist/RingDesk-Setup.exe
             desktop/dist/RingDesk-Portable.exe

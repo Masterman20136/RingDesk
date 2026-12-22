@@ -23,7 +23,7 @@ When you close the RingDesk window (**`×`**), it **hides completely from the ta
    - **`RingDesk-Setup.exe`** *(Recommended)* — full installer with Desktop & Start Menu shortcuts.
    - Or **`RingDesk-Portable.exe`** — run directly without installing.
 3. Open the downloaded `.exe`.
-   - If Windows SmartScreen warns *"Unknown publisher"*, click **More info → Run anyway**.
+   - If Windows shows **"Windows protected your PC"**, click **More info → Run anyway** *(do NOT click **Don't run**)*.
 4. Sign in once with your **Google account**.
 5. Close the window (**`×`**) anytime — RingDesk stays hidden in the **System Tray** with **no taskbar icon**.
 
@@ -44,7 +44,11 @@ Click the **`^`** arrow near your Windows clock and right-click **RingDesk**:
 3. Sign in once with the **same Google account** used on the laptop.
 4. Open **RingDesk** from your home screen and tap **Ring Laptop** anytime.
 
-*(If you still see an older shortcut popping up on Windows startup from an earlier script: press **`Win + R`**, type `shell:startup`, delete **`RingDesk.lnk`**, and delete **`%LOCALAPPDATA%\RingDesk\tray.ps1`**.)*
+### Remove Older Tray Script (If It Still Pops Up on Your Taskbar)
+Press **`Win + X` → Terminal (PowerShell)** and paste this one line:
+```powershell
+Get-CimInstance Win32_Process | Where-Object { $_.CommandLine -like '*RingDeskBrowserProfile*' -or $_.CommandLine -like '*RingDesk\tray.ps1*' } | ForEach-Object { Stop-Process -Id $_.ProcessId -Force }; Remove-Item "$env:LOCALAPPDATA\RingDesk\tray.ps1" -Force -ErrorAction SilentlyContinue; Remove-Item "$env:APPDATA\Microsoft\Windows\Start Menu\Programs\Startup\RingDesk.lnk" -Force -ErrorAction SilentlyContinue
+```
 
 ---
 

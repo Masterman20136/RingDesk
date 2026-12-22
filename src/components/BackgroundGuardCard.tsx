@@ -193,8 +193,25 @@ export function BackgroundGuardCard({
           </button>
         </div>
         <p className="text-[11px] text-[#94A3B8] leading-relaxed">
-          Works like <strong className="text-[#CBD5E1]">WhatsApp</strong> and <strong className="text-[#CBD5E1]">Edge</strong>: closing the window hides RingDesk straight into the <strong className="text-[#CBD5E1]">System Tray</strong> near your clock with <strong className="text-[#CBD5E1]">no taskbar icon</strong>. Right-click the tray icon to toggle <strong className="text-[#CBD5E1]">Stay Awake</strong>, <strong className="text-[#CBD5E1]">Start with Windows</strong>, or <strong className="text-[#CBD5E1]">Quit Completely</strong>.
+          Works like <strong className="text-[#CBD5E1]">WhatsApp</strong> and <strong className="text-[#CBD5E1]">Edge</strong>: closing the window hides RingDesk straight into the <strong className="text-[#CBD5E1]">System Tray</strong> near your clock with <strong className="text-[#CBD5E1]">no taskbar icon</strong>.
         </p>
+        <ol className="space-y-1 text-[11px] text-[#CBD5E1] leading-relaxed list-decimal list-inside rounded-xl border border-[#1E2530] bg-[#0D1015] p-3">
+          <li>
+            Click <strong className="text-white">Download Desktop App (.exe)</strong> → download{' '}
+            <strong className="text-white">RingDesk-Setup.exe</strong> (under <em>Assets</em>).
+          </li>
+          <li>
+            Open the file. If Windows shows <strong className="text-white">&ldquo;Windows protected your PC&rdquo;</strong>, click{' '}
+            <strong className="text-white">More info → Run anyway</strong> (do not click <em>Don&apos;t run</em>).
+          </li>
+          <li>
+            Finish the installer, open <strong className="text-white">RingDesk</strong>, and sign in once with your <strong className="text-white">Google account</strong>.
+          </li>
+          <li>
+            Close the window (<strong className="text-white">×</strong>) anytime—it stays hidden in the <strong className="text-white">System Tray</strong> (no taskbar icon). Right-click the tray icon near your clock for{' '}
+            <strong className="text-white">Stay Awake</strong>, <strong className="text-white">Start with Windows (Hidden)</strong>, or <strong className="text-white">Quit Completely</strong>.
+          </li>
+        </ol>
       </div>
 
       {/* Honest OS hardware limits + Windows lid-closed & Wi-Fi setup */}
