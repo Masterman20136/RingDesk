@@ -1,5 +1,12 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { onAuthStateChanged, signInWithPopup, signOut, type User } from 'firebase/auth';
+import {
+  getRedirectResult,
+  onAuthStateChanged,
+  signInWithPopup,
+  signInWithRedirect,
+  signOut,
+  type User,
+} from 'firebase/auth';
 import {
   collection,
   deleteDoc,
@@ -194,6 +201,22 @@ export default function App() {
         createdDeviceAttemptedRef.current = '';
       }
     });
+    // Complete redirect sign-in if popup was blocked inside desktop WebView2 or mobile browser
+    getRedirectResult(auth)
+      .then((res) => {
+        if (res?.user) {
+          showToast('Signed in permanently on this device');
+        }
+      })
+      .catch((error) => {
+        const code =
+          error && typeof error === 'object' && 'code' in error
+            ? String((error as { code: unknown }).code)
+            : '';
+        if (code && code !== 'auth/no-current-user') {
+          showToast(`Google sign-in error: ${code.replace('auth/', '')}`);
+        }
+      });
     return unsub;
   }, []);
 
@@ -444,15 +467,41 @@ export default function App() {
       await signInWithPopup(auth, googleProvider);
       showToast('Signed in permanently on this device');
     } catch (error) {
+      const code =
+        error && typeof error === 'object' && 'code' in error
+          ? String((error as { code: unknown }).code)
+          : '';
       const msg = error instanceof Error ? error.message : 'Sign-in was canceled';
-      if (msg.includes('unauthorized-domain')) {
+
+      if (
+        code === 'auth/popup-blocked' ||
+        code === 'auth/operation-not-supported-in-this-environment' ||
+        msg.includes('popup-blocked')
+      ) {
+        try {
+          showToast('Switching to full-window Google sign-in…');
+          await signInWithRedirect(auth, googleProvider);
+          return;
+        } catch (redirectErr) {
+          const rCode =
+            redirectErr && typeof redirectErr === 'object' && 'code' in redirectErr
+              ? String((redirectErr as { code: unknown }).code)
+              : 'redirect-failed';
+          showToast(`Sign-in blocked (${rCode.replace('auth/', '')})`);
+          return;
+        }
+      }
+
+      if (code === 'auth/unauthorized-domain' || msg.includes('unauthorized-domain')) {
         showToast(
           `Add ${window.location.hostname} to Firebase Auth → Authorized domains`
         );
-      } else if (msg.includes('popup-blocked')) {
-        showToast('Pop-up blocked—allow pop-ups in your browser and tap Sign in again');
-      } else if (!msg.includes('popup-closed-by-user')) {
-        showToast('Could not complete Google sign-in');
+      } else if (
+        code !== 'auth/popup-closed-by-user' &&
+        !msg.includes('popup-closed-by-user')
+      ) {
+        const label = code ? code.replace('auth/', '') : msg.slice(0, 60);
+        showToast(`Google sign-in failed: ${label}`);
       }
     }
   };
