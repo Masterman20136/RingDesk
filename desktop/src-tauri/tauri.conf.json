@@ -11,7 +11,7 @@
       {
         "label": "main",
         "title": "RingDesk",
-        "url": "https://masterman20136.github.io/RingDesk/?mode=station",
+        "url": "https://masterman20136.github.io/RingDesk/?mode=station&desktop=1",
         "width": 1180,
         "height": 820,
         "minWidth": 420,

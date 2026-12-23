@@ -462,8 +462,36 @@ export default function App() {
     }
   };
 
-  const handleSignIn = async () => {
+  const isDesktopApp = () => {
+    if (typeof window === 'undefined') return false;
+    const params = new URLSearchParams(window.location.search);
+    return (
+      params.get('desktop') === '1' ||
+      '__TAURI_INTERNALS__' in window ||
+      '__TAURI__' in window
+    );
+  };
+
+  const handleRedirectSignIn = async () => {
     try {
+      showToast('Opening Google Sign-In in this window…');
+      await signInWithRedirect(auth, googleProvider);
+    } catch (redirectErr) {
+      const rCode =
+        redirectErr && typeof redirectErr === 'object' && 'code' in redirectErr
+          ? String((redirectErr as { code: unknown }).code)
+          : 'redirect-failed';
+      showToast(`Sign-in blocked (${rCode.replace('auth/', '')})`);
+    }
+  };
+
+  const handleSignIn = async () => {
+    if (isDesktopApp()) {
+      await handleRedirectSignIn();
+      return;
+    }
+    try {
+      showToast('Opening Google Sign-In…');
       await signInWithPopup(auth, googleProvider);
       showToast('Signed in permanently on this device');
     } catch (error) {
@@ -947,14 +975,25 @@ export default function App() {
                     Sign out
                   </button>
                 ) : (
-                  <button
-                    type="button"
-                    onClick={handleSignIn}
-                    className="inline-flex items-center gap-2 rounded-lg bg-[#FF5A1F] px-4 py-2.5 text-xs font-semibold text-white hover:bg-[#E04D18] transition-colors cursor-pointer whitespace-nowrap"
-                  >
-                    <LogIn className="w-3.5 h-3.5" />
-                    Sign in with Google
-                  </button>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={() => void handleSignIn()}
+                      className="inline-flex items-center gap-2 rounded-lg bg-[#FF5A1F] px-4 py-2.5 text-xs font-semibold text-white hover:bg-[#E04D18] transition-colors cursor-pointer whitespace-nowrap"
+                    >
+                      <LogIn className="w-3.5 h-3.5" />
+                      Sign in with Google
+                    </button>
+                    {!isPhone && (
+                      <button
+                        type="button"
+                        onClick={() => void handleRedirectSignIn()}
+                        className="inline-flex items-center gap-1.5 rounded-lg border border-[#2A3342] bg-[#171C24] px-3 py-2 text-xs font-medium text-[#CBD5E1] hover:text-white hover:border-[#FF5A1F]/60 transition-colors cursor-pointer whitespace-nowrap"
+                      >
+                        Full-window sign-in
+                      </button>
+                    )}
+                  </div>
                 )}
               </div>
             </div>
