@@ -9,6 +9,9 @@ class SirenEngine {
   private masterGain: GainNode | null = null;
   private compressor: DynamicsCompressorNode | null = null;
   private shaper: WaveShaperNode | null = null;
+  private preGain: GainNode | null = null;
+  private eqBoost: BiquadFilterNode | null = null;
+  private makeupGain: GainNode | null = null;
   private activeNodes: AudioNode[] = [];
   private activeTimers: number[] = [];
   private previewTimeout: number | null = null;
@@ -26,23 +29,41 @@ class SirenEngine {
         (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
       this.ctx = new AudioCtx();
 
-      // Build loudness maximizer chain: shaper -> limiter compressor -> master gain -> output
+      // True 0 dBFS laptop-speaker loudness maximizer:
+      // preGain -> hot soft-clip shaper -> 2.8 kHz ear-piercing boost -> limiter -> makeup gain -> master gain
+      this.preGain = this.ctx.createGain();
+      this.preGain.gain.setValueAtTime(2.0, this.ctx.currentTime);
+
       this.shaper = this.ctx.createWaveShaper();
-      this.shaper.curve = this.makeSoftClipCurve(2.2);
+      this.shaper.curve = this.makeSoftClipCurve(4.0);
       this.shaper.oversample = '2x';
 
+      // Laptop speakers are weakest in bass and loudest at 1.8–3.5 kHz
+      this.eqBoost = this.ctx.createBiquadFilter();
+      this.eqBoost.type = 'peaking';
+      this.eqBoost.frequency.setValueAtTime(2800, this.ctx.currentTime);
+      this.eqBoost.Q.setValueAtTime(1.2, this.ctx.currentTime);
+      this.eqBoost.gain.setValueAtTime(10, this.ctx.currentTime);
+
       this.compressor = this.ctx.createDynamicsCompressor();
-      this.compressor.threshold.setValueAtTime(-10, this.ctx.currentTime);
-      this.compressor.knee.setValueAtTime(6, this.ctx.currentTime);
-      this.compressor.ratio.setValueAtTime(14, this.ctx.currentTime);
-      this.compressor.attack.setValueAtTime(0.002, this.ctx.currentTime);
-      this.compressor.release.setValueAtTime(0.12, this.ctx.currentTime);
+      this.compressor.threshold.setValueAtTime(-4, this.ctx.currentTime);
+      this.compressor.knee.setValueAtTime(3, this.ctx.currentTime);
+      this.compressor.ratio.setValueAtTime(12, this.ctx.currentTime);
+      this.compressor.attack.setValueAtTime(0.001, this.ctx.currentTime);
+      this.compressor.release.setValueAtTime(0.05, this.ctx.currentTime);
+
+      // Compensate compressor gain reduction so output hits full 0 dBFS
+      this.makeupGain = this.ctx.createGain();
+      this.makeupGain.gain.setValueAtTime(2.4, this.ctx.currentTime);
 
       this.masterGain = this.ctx.createGain();
       this.masterGain.gain.setValueAtTime(this.currentVolume, this.ctx.currentTime);
 
-      this.shaper.connect(this.compressor);
-      this.compressor.connect(this.masterGain);
+      this.preGain.connect(this.shaper);
+      this.shaper.connect(this.eqBoost);
+      this.eqBoost.connect(this.compressor);
+      this.compressor.connect(this.makeupGain);
+      this.makeupGain.connect(this.masterGain);
       this.masterGain.connect(this.ctx.destination);
     }
     return this.ctx;
@@ -174,22 +195,22 @@ class SirenEngine {
         // Autoplay blocked; UI will surface prominent click-to-unmute overlay
       }
     }
-    if (!this.shaper || !this.masterGain) return false;
+    if (!this.preGain || !this.masterGain) return false;
     this.masterGain.gain.setValueAtTime(this.currentVolume, ctx.currentTime);
     this.playing = true;
 
     switch (profile) {
       case 'siren':
-        this.runAirHornSiren(ctx, this.shaper);
+        this.runAirHornSiren(ctx, this.preGain);
         break;
       case 'klaxon':
-        this.runKlaxon(ctx, this.shaper);
+        this.runKlaxon(ctx, this.preGain);
         break;
       case 'sonar':
-        this.runSonarPiercer(ctx, this.shaper);
+        this.runSonarPiercer(ctx, this.preGain);
         break;
       case 'escalating':
-        this.runEscalatingAlarm(ctx, this.shaper);
+        this.runEscalatingAlarm(ctx, this.preGain);
         break;
     }
 
@@ -244,15 +265,15 @@ class SirenEngine {
     const mix = ctx.createGain();
 
     osc1.type = 'sawtooth';
-    osc2.type = 'triangle';
-    osc1.frequency.setValueAtTime(1150, ctx.currentTime);
-    osc2.frequency.setValueAtTime(1156, ctx.currentTime);
+    osc2.type = 'square';
+    osc1.frequency.setValueAtTime(1950, ctx.currentTime);
+    osc2.frequency.setValueAtTime(1962, ctx.currentTime);
 
     lfo.type = 'sine';
-    lfo.frequency.setValueAtTime(1.55, ctx.currentTime);
-    lfoGain.gain.setValueAtTime(620, ctx.currentTime);
+    lfo.frequency.setValueAtTime(2.0, ctx.currentTime);
+    lfoGain.gain.setValueAtTime(750, ctx.currentTime);
 
-    mix.gain.setValueAtTime(0.75, ctx.currentTime);
+    mix.gain.setValueAtTime(1.0, ctx.currentTime);
 
     lfo.connect(lfoGain);
     lfoGain.connect(osc1.frequency);
@@ -279,12 +300,12 @@ class SirenEngine {
 
       oscA.type = 'sawtooth';
       oscB.type = 'square';
-      oscA.frequency.setValueAtTime(520, now);
-      oscB.frequency.setValueAtTime(740, now);
+      oscA.frequency.setValueAtTime(1040, now);
+      oscB.frequency.setValueAtTime(1560, now);
 
       env.gain.setValueAtTime(0.0001, now);
-      env.gain.linearRampToValueAtTime(0.85, now + 0.02);
-      env.gain.setValueAtTime(0.85, now + 0.34);
+      env.gain.linearRampToValueAtTime(1.0, now + 0.015);
+      env.gain.setValueAtTime(1.0, now + 0.36);
       env.gain.linearRampToValueAtTime(0.0001, now + 0.42);
 
       oscA.connect(env);
