@@ -18,7 +18,7 @@
         "minHeight": 600,
         "visible": false,
         "resizable": true,
-        "additionalBrowserArgs": "--autoplay-policy=no-user-gesture-required --disable-background-timer-throttling --disable-renderer-backgrounding --disable-backgrounding-occluded-windows --disable-popup-blocking"
+        "additionalBrowserArgs": "--autoplay-policy=no-user-gesture-required --disable-background-timer-throttling --disable-renderer-backgrounding --disable-backgrounding-occluded-windows --disable-popup-blocking --disable-features=ThirdPartyStoragePartitioning"
       }
     ],
     "security": {

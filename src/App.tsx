@@ -1,7 +1,9 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import {
+  browserLocalPersistence,
   getRedirectResult,
   onAuthStateChanged,
+  setPersistence,
   signInWithPopup,
   signInWithRedirect,
   signOut,
@@ -56,6 +58,7 @@ const LS_DEVICE_ID = 'ringdesk_laptop_device_id';
 const LS_REMOTE_MODE = 'ringdesk_default_mode';
 const LS_REMOTE_DEVICE = 'ringdesk_remote_device_id';
 const LS_SYSTEM_ENABLED = 'ringdesk_system_enabled';
+const LS_PENDING_REDIRECT = 'ringdesk_pending_redirect';
 
 function isPhoneBrowser(): boolean {
   if (typeof navigator === 'undefined') return false;
@@ -204,11 +207,18 @@ export default function App() {
     // Complete redirect sign-in if popup was blocked inside desktop WebView2 or mobile browser
     getRedirectResult(auth)
       .then((res) => {
+        const wasPending = window.localStorage.getItem(LS_PENDING_REDIRECT) === '1';
+        window.localStorage.removeItem(LS_PENDING_REDIRECT);
         if (res?.user) {
-          showToast('Signed in permanently on this device');
+          showToast(`Signed in as ${res.user.email ?? res.user.displayName ?? 'Google User'}`);
+        } else if (wasPending && !auth.currentUser) {
+          showToast(
+            'WebView2 did not save the redirect login. Update RingDesk-Setup.exe and try again.'
+          );
         }
       })
       .catch((error) => {
+        window.localStorage.removeItem(LS_PENDING_REDIRECT);
         const code =
           error && typeof error === 'object' && 'code' in error
             ? String((error as { code: unknown }).code)
@@ -475,8 +485,11 @@ export default function App() {
   const handleRedirectSignIn = async () => {
     try {
       showToast('Opening Google Sign-In in this window…');
+      await setPersistence(auth, browserLocalPersistence);
+      window.localStorage.setItem(LS_PENDING_REDIRECT, '1');
       await signInWithRedirect(auth, googleProvider);
     } catch (redirectErr) {
+      window.localStorage.removeItem(LS_PENDING_REDIRECT);
       const rCode =
         redirectErr && typeof redirectErr === 'object' && 'code' in redirectErr
           ? String((redirectErr as { code: unknown }).code)
@@ -966,14 +979,19 @@ export default function App() {
                   onToast={showToast}
                 />
                 {user ? (
-                  <button
-                    type="button"
-                    onClick={handleSignOut}
-                    className="inline-flex items-center gap-1.5 rounded-lg border border-[#222934] bg-[#11151B] px-3.5 py-2 text-xs font-medium text-[#CBD5E1] hover:text-white hover:border-[#334155] transition-colors cursor-pointer whitespace-nowrap"
-                  >
-                    <LogOut className="w-3.5 h-3.5" />
-                    Sign out
-                  </button>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className="text-xs font-medium text-[#E2E8F0] truncate max-w-[190px]">
+                      {user.displayName || user.email}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={handleSignOut}
+                      className="inline-flex items-center gap-1.5 rounded-lg border border-[#222934] bg-[#11151B] px-3.5 py-2 text-xs font-medium text-[#CBD5E1] hover:text-white hover:border-[#334155] transition-colors cursor-pointer whitespace-nowrap"
+                    >
+                      <LogOut className="w-3.5 h-3.5" />
+                      Sign out
+                    </button>
+                  </div>
                 ) : (
                   <div className="flex flex-wrap items-center gap-2">
                     <button
