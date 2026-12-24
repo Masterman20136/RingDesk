@@ -472,16 +472,6 @@ export default function App() {
     }
   };
 
-  const isDesktopApp = () => {
-    if (typeof window === 'undefined') return false;
-    const params = new URLSearchParams(window.location.search);
-    return (
-      params.get('desktop') === '1' ||
-      '__TAURI_INTERNALS__' in window ||
-      '__TAURI__' in window
-    );
-  };
-
   const handleRedirectSignIn = async () => {
     try {
       showToast('Opening Google Sign-In in this window…');
@@ -499,10 +489,6 @@ export default function App() {
   };
 
   const handleSignIn = async () => {
-    if (isDesktopApp()) {
-      await handleRedirectSignIn();
-      return;
-    }
     try {
       showToast('Opening Google Sign-In…');
       await signInWithPopup(auth, googleProvider);
@@ -973,11 +959,6 @@ export default function App() {
                     System {systemEnabled ? 'ON' : 'OFF'}
                   </button>
                 )}
-                <PWAInstallButton
-                  label="Download Desktop App"
-                  variant="subtle"
-                  onToast={showToast}
-                />
                 {user ? (
                   <div className="flex flex-wrap items-center gap-2">
                     <span className="text-xs font-medium text-[#E2E8F0] truncate max-w-[190px]">
